@@ -90,8 +90,6 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <h2>⚠️ COPYRIGHT RISK FOUND / မူပိုင်ခွင့်အန္တရာယ် စစ်ဆေးချက်</h2>
 <p id="riskLabel">Upload a video and scan to review possible copyright-risk areas.</p>
 <div id="hotspots"><small>Only potential risk areas will be listed here. No “copyright-free” result is shown.</small></div>
-<h3 id="framePreviewTitle">🖼️ Review frames / ပြန်စစ်ရန် ဗီဒီယိုပုံများ</h3>
-<div id="reviewFrames"><small>Scan a video to display sampled frame images and timestamps for manual review.</small></div>
 <p class="warn" id="scanLimitation">This version does not connect to copyright-owner reference databases or audio fingerprint services. It can flag risk based on your answers, but cannot identify an exact copyrighted source or confirm infringement.</p>
 <button id="downloadBtn" disabled>⬇ Download JSON Report</button>
 </div>>
@@ -112,7 +110,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <p>This scanner checks selected visual indicators only. It does not connect to Facebook Rights Manager or any private copyright database. It cannot confirm whether a video is copyright-free or guaranteed safe.</p>
 </div>
 </main>
-<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.9</footer>
+<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 1.0</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -132,50 +130,6 @@ const map={
 "Similar sampled frames detected. This is not a copyright match.":"ဆင်တူသော Frame များ တွေ့ရှိသည်။ ၎င်းသည် မူပိုင်ခွင့်တိုက်စစ်မှု မဟုတ်ပါ။"
 };
 return map[reason]||reason;
-}
-function renderSegments(){
-const box=$("segments");
-box.textContent="";
-if(!report)return;
-const items=[];
-(report.similar_frame_pairs||[]).forEach(pair=>items.push({
-start:pair.time1,end:pair.time2,images:[pair.thumbnail1,pair.thumbnail2],
-title:lang==="my"?"ဆင်တူသော Frame နှစ်ခု":"Similar sampled frames",
-detail:lang==="my"?"ဒီ Frame နှစ်ခု၏ ပုံရိပ်ဆင်တူမှုကို တွေ့ရှိသည်။ Copyright Match မဟုတ်ပါ။":"These two sampled frames look visually similar. This is not a copyright match."
-}));
-(report.flagged_frames||[]).forEach(frame=>items.push({
-start:frame.time,end:frame.time,images:[frame.thumbnail],
-title:lang==="my"?"အလင်းနည်းသော Frame":"Dark sampled frame",
-detail:lang==="my"?"ရုပ်ပုံအလင်းနည်းမှုသာ တွေ့ရှိသည်။ Copyright ချိုးဖောက်မှု သက်သေမဟုတ်ပါ။":"Low brightness only; not evidence of copyright infringement."
-}));
-$("segmentsTitle").textContent=lang==="my"?"တွေ့ရှိသည့်အချိန်နှင့် Frame များ":"Flagged timestamps and frames";
-if(!items.length){
-const empty=document.createElement("small");
-empty.textContent=lang==="my"?"Visual Flag မတွေ့ပါ။ ဤစစ်ဆေးမှုသည် Copyright ကို တိုက်စစ်နိုင်ခြင်း မရှိပါ။":"No visual flags found. This scan does not perform copyright matching.";
-box.appendChild(empty);return;
-}
-items.sort((a,b)=>a.start-b.start);
-items.forEach(item=>{
-const card=document.createElement("div");
-card.className="flag-item";
-const title=document.createElement("strong");
-title.textContent=item.title+" · "+item.start.toFixed(2)+(item.end!==item.start?"–"+item.end.toFixed(2):"")+"s";
-const thumbs=document.createElement("div");
-thumbs.className="flag-thumbs";
-item.images.filter(Boolean).forEach(src=>{
-const img=document.createElement("img");
-img.src=src;img.alt="Sampled video frame";thumbs.appendChild(img);
-});
-const detail=document.createElement("p");detail.textContent=item.detail;
-const jump=document.createElement("button");
-jump.type="button";
-jump.textContent=lang==="my"?"ဤအချိန်သို့ သွားရန် ▶":"▶ Jump to timestamp";
-jump.addEventListener("click",()=>{
-const video=$("video");video.currentTime=item.start;
-video.scrollIntoView({behavior:"smooth",block:"center"});
-});
-card.append(title,thumbs,detail,jump);box.appendChild(card);
-});
 }
 function buildHotspots(){
 if(!report)return [];
@@ -213,29 +167,6 @@ const detail=document.createElement("p");detail.textContent=item.detail;
 card.append(title,risk,detail);root.appendChild(card);
 });
 }
-renderReviewFrames();
-}
-function renderReviewFrames(){
-const root=$("reviewFrames");if(!root||!report)return;
-root.textContent="";
-const needsFootageReview=report.questionnaire.footage_permission!=="yes"||report.questionnaire.mostly_reused_scenes!=="no";
-const frames=needsFootageReview?(report.sampled_frame_previews||[]):[];
-if(!frames.length){
-const note=document.createElement("small");
-note.textContent=lang==="my"?"ဗီဒီယိုအပိုင်းပုံများ ပြရန် စစ်ဆေးရန်လိုသည့် ရုပ်ရှင်ဇာတ်ဝင်ခန်းကို ရွေးချယ်ထားခြင်း မရှိပါ။":"No footage review frames are available for the current answers.";
-root.appendChild(note);return;
-}
-const note=document.createElement("p");note.className="warn";
-note.textContent=lang==="my"?"အောက်ပါပုံများသည် ဗီဒီယိုမှ နမူနာယူထားသော Frame များဖြစ်ပြီး Copyright မိကြောင်း အတည်ပြုချက် မဟုတ်ပါ။ အချိန်ကိုနှိပ်၍ ကိုယ်တိုင်ပြန်စစ်ပါ။":"These are sampled frames from your uploaded video for manual review. They are NOT confirmed copyright matches. Use the timestamp button to inspect each section.";
-root.appendChild(note);
-frames.forEach(frame=>{
-const card=document.createElement("div");card.className="flag-item";
-const title=document.createElement("strong");title.textContent=(lang==="my"?"ပြန်စစ်ရန်အချိန် — ":"Review timestamp — ")+frame.time.toFixed(2)+"s";
-const img=document.createElement("img");img.src=frame.thumbnail;img.alt="Video frame at "+frame.time+" seconds";img.style.width="100%";img.style.maxWidth="320px";img.style.display="block";img.style.borderRadius="8px";img.style.marginTop="8px";
-const jump=document.createElement("button");jump.type="button";jump.textContent=lang==="my"?"ဤအချိန်ကို ဖွင့်ကြည့်ရန် ▶":"▶ View this timestamp";
-jump.addEventListener("click",()=>{const video=$("video");video.currentTime=frame.time;video.scrollIntoView({behavior:"smooth",block:"center"});});
-card.append(title,img,jump);root.appendChild(card);
-});
 }
 function renderReport(){
 if(!report)return;
@@ -296,23 +227,7 @@ const c=document.createElement("canvas");
 c.width=160;c.height=90;
 const ctx=c.getContext("2d",{willReadFrequently:true});
 ctx.drawImage(video,0,0,160,90);
-const data=ctx.getImageData(0,0,160,90).data;
-let total=0, bins=new Array(16).fill(0);
-for(let i=0;i<data.length;i+=16){
-const r=data[i],g=data[i+1],b=data[i+2];
-const lum=(r+g+b)/3;
-total+=lum;
-bins[Math.min(15,Math.floor(lum/16))]++;
-}
-const avg=total/(data.length/16);
-const norm=bins.map(x=>x/(160*90/4));
-return {avg,bins:norm,thumbnail:c.toDataURL("image/jpeg",0.62)};
-}
-
-function similarity(a,b){
-let diff=0;
-for(let i=0;i<a.length;i++)diff+=Math.abs(a[i]-b[i]);
-return 1-diff/2;
+return {thumbnail:c.toDataURL("image/jpeg",0.62)};
 }
 
 async function scan(){
@@ -326,7 +241,7 @@ $("results").textContent="Unable to read video duration.";
 $("scanBtn").disabled=false;return;
 }
 const total=Math.min(24,Math.max(4,Math.ceil(duration/5)));
-let frames=[],dark=[],repeated=[];
+let frames=[];
 try{
 for(let i=0;i<total;i++){
 const time=duration*(i+0.5)/total;
@@ -355,12 +270,6 @@ if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-time)<0.05)finish();
 });
 const frame=getFrame(v);
 frames.push({time:Number(time.toFixed(2)),...frame});
-if(frame.avg<35)dark.push({time:Number(time.toFixed(2)),thumbnail:frame.thumbnail});
-}
-for(let i=1;i<frames.length;i++){
-if(similarity(frames[i-1].bins,frames[i].bins)>0.96){
-repeated.push({time1:frames[i-1].time,time2:frames[i].time,thumbnail1:frames[i-1].thumbnail,thumbnail2:frames[i].thumbnail});
-}
 }
 }catch(e){
 $("results").textContent="Could not scan all frames. Try another video format.";
@@ -382,7 +291,7 @@ if(reused==="unknown"){points+=1;reasons.push("Reused footage status is unknown.
 let level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"0.9",
+version:"1.0",
 platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
 audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
 platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
@@ -390,10 +299,7 @@ file:file.name,
 size_bytes:file.size,
 duration_seconds:Number(duration.toFixed(2)),
 sampled_frames:frames.length,
-sampled_frame_previews:frames.map(f=>({time:f.time,thumbnail:f.thumbnail})),
-dark_frame_times:dark.map(x=>x.time),
-flagged_frames:dark.map(x=>({time:x.time,type:"dark",thumbnail:x.thumbnail})),
-similar_frame_pairs:repeated,
+
 questionnaire:{footage_permission:footage,music_permission:music,original_commentary:commentary,mostly_reused_scenes:reused},
 risk_level:level,
 risk_score:points,
@@ -402,11 +308,8 @@ verification_breakdown:{footage_permission:footage,music_permission:music,licenc
 permission_evidence_attached:!!$("permissionEvidence").files.length,
 evidence_file_name:$("permissionEvidence").files[0]?.name||null,
 evidence_matches_content:$("evidenceMatches").checked,
-limitations:"This scanner lists potential risk areas based on the user questionnaire only. It does not identify exact copyrighted sources or perform audio/video fingerprint matching. Dark frames and similar sampled frames are not copyright matches. No copyright-free result is issued. Sampled frame previews are for manual review only and are not confirmed copyright matches."
+limitations:"This scanner lists potential risk areas based on the user questionnaire only. It does not identify exact copyrighted sources or perform audio/video fingerprint matching. Visual similarity and dark-frame checks are not performed or displayed. No copyright-free result is issued."
 };
-$("frameCount").textContent=frames.length;
-$("darkCount").textContent=dark.length;
-$("repeatCount").textContent=repeated.length;
 $("riskLabel").className=points>=7?"bad":"warn";
 renderReport();
 $("downloadBtn").disabled=false;
