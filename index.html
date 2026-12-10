@@ -28,6 +28,9 @@ small{color:#9eabc0}
 .flag-item button{margin-top:8px;padding:9px 12px;font-size:13px}
 .flag-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .flag-thumbs img{width:min(46%,220px);aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#111}
+#clearanceStatus{padding:14px;border-radius:12px;margin:14px 0;font-weight:700;line-height:1.5}
+#clearanceStatus.pending{background:#3b2e18;color:#ffda8a;border:1px solid #82632c}
+#clearanceStatus.clear{background:#183b32;color:#a7f3d0;border:1px solid #347a61}
 .good{color:#7de0a2}.warn{color:#ffcf75}.bad{color:#ff8585}
 footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 </style>
@@ -87,6 +90,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <div>Repeated flags<br><strong id="repeatCount">0</strong></div>
 </div>
 <p id="riskLabel">Waiting for scan...</p>
+<div id="clearanceStatus" class="pending">Copyright status: NOT VERIFIED / မူပိုင်ခွင့်အခြေအနေ အတည်မပြုရသေးပါ။</div>
 <div id="results">Your report will appear here.</div>
 <h3 id="segmentsTitle">Flagged timestamps / တွေ့ရှိသည့်အချိန်များ</h3>
 <div id="segments"><small>No flagged timestamps yet.</small></div>
@@ -166,6 +170,13 @@ card.append(title,thumbs,detail,jump);box.appendChild(card);
 function renderReport(){
 if(!report)return;
 const level=report.risk_level;
+const noVisualFlags=(report.dark_frame_times||[]).length===0&&(report.similar_frame_pairs||[]).length===0;
+const permissionsDeclared=report.questionnaire.footage_permission==="yes"&&report.questionnaire.music_permission==="yes";
+const status=$("clearanceStatus");
+status.className=noVisualFlags&&permissionsDeclared?"clear":"pending";
+status.textContent=noVisualFlags&&permissionsDeclared
+?(lang==="my"?"စစ်ဆေးမှုတွင် Visual Flag မတွေ့ပါ။ သို့သော် ၁၀၀% မူပိုင်ခွင့်ကင်းကြောင်း အတည်ပြုထားခြင်း မဟုတ်ပါ။":"No visual flags detected and permissions were self-declared. Copyright is NOT 100% verified.")
+:(lang==="my"?"မူပိုင်ခွင့်အခြေအနေ အတည်မပြုရသေးပါ။":"Copyright status: NOT VERIFIED");
 $("riskLabel").textContent=lang==="my"
 ?"အန္တရာယ်သုံးသပ်ချက်: "+(level==="HIGH"?"မြင့်":level==="MEDIUM"?"အလယ်အလတ်":"ပြန်လည်စစ်ဆေးရန်လို")+" · "+report.risk_score+" မှတ်"
 :"Risk assessment: "+level+" · "+report.risk_score+" points";
