@@ -90,6 +90,8 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <h2>⚠️ COPYRIGHT RISK FOUND / မူပိုင်ခွင့်အန္တရာယ် စစ်ဆေးချက်</h2>
 <p id="riskLabel">Upload a video and scan to review possible copyright-risk areas.</p>
 <div id="hotspots"><small>Only potential risk areas will be listed here. No “copyright-free” result is shown.</small></div>
+<h3 id="framePreviewTitle">🖼️ Review frames / ပြန်စစ်ရန် ဗီဒီယိုပုံများ</h3>
+<div id="reviewFrames"><small>Scan a video to display sampled frame images and timestamps for manual review.</small></div>
 <p class="warn" id="scanLimitation">This version does not connect to copyright-owner reference databases or audio fingerprint services. It can flag risk based on your answers, but cannot identify an exact copyrighted source or confirm infringement.</p>
 <button id="downloadBtn" disabled>⬇ Download JSON Report</button>
 </div>>
@@ -110,7 +112,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <p>This scanner checks selected visual indicators only. It does not connect to Facebook Rights Manager or any private copyright database. It cannot confirm whether a video is copyright-free or guaranteed safe.</p>
 </div>
 </main>
-<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.8</footer>
+<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.9</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -200,15 +202,39 @@ const items=buildHotspots();
 if(!items.length){
 const p=document.createElement("p");
 p.className="warn";
-p.textContent=lang==="my"?"သင့်အဖြေများအရ အန္တရာယ်ရှိနိုင်သည့်အပိုင်းကို မဖော်ထုတ်နိုင်ပါ။ ဒါဟာ Copyright ကင်းရှင်းကြောင်း အတည်ပြုချက် မဟုတ်ပါ။":"No potential risk area was identified from your answers. This is NOT a copyright-clearance result.";
-root.appendChild(p);return;
-}
+p.textContent=lang==="my"?"သင့်အဖြေများအရ ပြန်စစ်ရန်လိုသည့် အပိုင်းကို မသတ်မှတ်နိုင်ပါ။ ဒါဟာ Copyright ကင်းရှင်းကြောင်း အတည်ပြုချက် မဟုတ်ပါ။":"No review area was identified from your answers. This is NOT copyright clearance.";
+root.appendChild(p);
+}else{
 items.forEach(item=>{
 const card=document.createElement("div");card.className="flag-item";
 const title=document.createElement("strong");title.textContent=item.category;
 const risk=document.createElement("p");risk.className=item.risk.startsWith("HIGH")?"bad":"warn";risk.textContent=item.risk;
 const detail=document.createElement("p");detail.textContent=item.detail;
 card.append(title,risk,detail);root.appendChild(card);
+});
+}
+renderReviewFrames();
+}
+function renderReviewFrames(){
+const root=$("reviewFrames");if(!root||!report)return;
+root.textContent="";
+const needsFootageReview=report.questionnaire.footage_permission!=="yes"||report.questionnaire.mostly_reused_scenes!=="no";
+const frames=needsFootageReview?(report.sampled_frame_previews||[]):[];
+if(!frames.length){
+const note=document.createElement("small");
+note.textContent=lang==="my"?"ဗီဒီယိုအပိုင်းပုံများ ပြရန် စစ်ဆေးရန်လိုသည့် ရုပ်ရှင်ဇာတ်ဝင်ခန်းကို ရွေးချယ်ထားခြင်း မရှိပါ။":"No footage review frames are available for the current answers.";
+root.appendChild(note);return;
+}
+const note=document.createElement("p");note.className="warn";
+note.textContent=lang==="my"?"အောက်ပါပုံများသည် ဗီဒီယိုမှ နမူနာယူထားသော Frame များဖြစ်ပြီး Copyright မိကြောင်း အတည်ပြုချက် မဟုတ်ပါ။ အချိန်ကိုနှိပ်၍ ကိုယ်တိုင်ပြန်စစ်ပါ။":"These are sampled frames from your uploaded video for manual review. They are NOT confirmed copyright matches. Use the timestamp button to inspect each section.";
+root.appendChild(note);
+frames.forEach(frame=>{
+const card=document.createElement("div");card.className="flag-item";
+const title=document.createElement("strong");title.textContent=(lang==="my"?"ပြန်စစ်ရန်အချိန် — ":"Review timestamp — ")+frame.time.toFixed(2)+"s";
+const img=document.createElement("img");img.src=frame.thumbnail;img.alt="Video frame at "+frame.time+" seconds";img.style.width="100%";img.style.maxWidth="320px";img.style.display="block";img.style.borderRadius="8px";img.style.marginTop="8px";
+const jump=document.createElement("button");jump.type="button";jump.textContent=lang==="my"?"ဤအချိန်ကို ဖွင့်ကြည့်ရန် ▶":"▶ View this timestamp";
+jump.addEventListener("click",()=>{const video=$("video");video.currentTime=frame.time;video.scrollIntoView({behavior:"smooth",block:"center"});});
+card.append(title,img,jump);root.appendChild(card);
 });
 }
 function renderReport(){
@@ -356,7 +382,7 @@ if(reused==="unknown"){points+=1;reasons.push("Reused footage status is unknown.
 let level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"0.8",
+version:"0.9",
 platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
 audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
 platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
@@ -364,6 +390,7 @@ file:file.name,
 size_bytes:file.size,
 duration_seconds:Number(duration.toFixed(2)),
 sampled_frames:frames.length,
+sampled_frame_previews:frames.map(f=>({time:f.time,thumbnail:f.thumbnail})),
 dark_frame_times:dark.map(x=>x.time),
 flagged_frames:dark.map(x=>({time:x.time,type:"dark",thumbnail:x.thumbnail})),
 similar_frame_pairs:repeated,
@@ -375,7 +402,7 @@ verification_breakdown:{footage_permission:footage,music_permission:music,licenc
 permission_evidence_attached:!!$("permissionEvidence").files.length,
 evidence_file_name:$("permissionEvidence").files[0]?.name||null,
 evidence_matches_content:$("evidenceMatches").checked,
-limitations:"This scanner lists potential risk areas based on the user questionnaire only. It does not identify exact copyrighted sources or perform audio/video fingerprint matching. Dark frames and similar sampled frames are not copyright matches. No copyright-free result is issued."
+limitations:"This scanner lists potential risk areas based on the user questionnaire only. It does not identify exact copyrighted sources or perform audio/video fingerprint matching. Dark frames and similar sampled frames are not copyright matches. No copyright-free result is issued. Sampled frame previews are for manual review only and are not confirmed copyright matches."
 };
 $("frameCount").textContent=frames.length;
 $("darkCount").textContent=dark.length;
