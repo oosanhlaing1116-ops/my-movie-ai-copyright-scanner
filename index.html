@@ -33,6 +33,7 @@ small{color:#9eabc0}
 #clearanceStatus.clear{background:#183b32;color:#a7f3d0;border:1px solid #347a61}
 .good{color:#7de0a2}.warn{color:#ffcf75}.bad{color:#ff8585}
 footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
+#frameGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}.frame-card{background:#111b2c;padding:8px;border-radius:9px}.frame-card img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:6px}.frame-card small{display:block;margin-top:5px}
 </style>
 </head>
 <body>
@@ -86,6 +87,13 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 </select></label>
 </div>
 
+<div class="card" id="frameReviewCard">
+<h2 id="frameHeading">🎞️ Sampled video frames</h2>
+<p id="frameIntro">Frames are extracted locally from your video for visual review. They are not automatically matched to a copyright-owner database.</p>
+<p id="frameCount">No frames extracted yet.</p>
+<div id="frameGrid"></div>
+</div>
+
 <div class="card">
 <h2 id="riskHeading">🔎 COPYRIGHT MATCH RESULT</h2>
 <p id="riskLabel">No copyright database scan has been performed. Select a video to review the declared permissions; this is not a match result.</p>
@@ -111,7 +119,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <p id="noticeText">This scanner highlights only potential copyright-risk areas based on your answers. It does not connect to private rights databases or confirm infringement.</p>
 </div>
 </main>
-<footer id="footerText">MY MOVIE AI COPYRIGHT SCANNER · Build 1.6</footer>
+<footer id="footerText">MY MOVIE AI COPYRIGHT SCANNER · Build 1.7</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -235,6 +243,53 @@ video.hidden=false;
 video.load();
 };
 
+async function extractVideoFrames(sourceFile){
+  const objectUrl=URL.createObjectURL(sourceFile);
+  const sampler=document.createElement("video");
+  sampler.muted=true; sampler.playsInline=true; sampler.preload="auto";
+  sampler.src=objectUrl;
+  const waitEvent=(target,event)=>new Promise((resolve,reject)=>{
+    const onOk=()=>{cleanup();resolve();};
+    const onErr=()=>{cleanup();reject(new Error("Video could not be decoded."));};
+    const cleanup=()=>{target.removeEventListener(event,onOk);target.removeEventListener("error",onErr);};
+    target.addEventListener(event,onOk,{once:true});target.addEventListener("error",onErr,{once:true});
+  });
+  try{
+    await waitEvent(sampler,"loadedmetadata");
+    const duration=sampler.duration;
+    if(!Number.isFinite(duration)||duration<=0)throw new Error("Video duration unavailable.");
+    const count=Math.min(24,Math.max(1,Math.ceil(duration/5)));
+    const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+    const frames=[];
+    for(let i=0;i<count;i++){
+      const time=Math.min(Math.max(0.05,duration-0.05),i*duration/count);
+      if(Math.abs(sampler.currentTime-time)>0.03){
+        const seek=waitEvent(sampler,"seeked");
+        sampler.currentTime=time;
+        await seek;
+      }
+      const w=sampler.videoWidth,h=sampler.videoHeight;
+      if(!w||!h)continue;
+      const scale=Math.min(1,480/w);
+      canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+      ctx.drawImage(sampler,0,0,canvas.width,canvas.height);
+      frames.push({time:Number(time.toFixed(2)),image:canvas.toDataURL("image/jpeg",0.72)});
+    }
+    return frames;
+  } finally {
+    sampler.pause();sampler.removeAttribute("src");sampler.load();URL.revokeObjectURL(objectUrl);
+  }
+}
+function showExtractedFrames(frames){
+  const grid=$("frameGrid");grid.textContent="";
+  frames.forEach((frame,index)=>{
+    const card=document.createElement("div");card.className="frame-card";
+    const img=document.createElement("img");img.src=frame.image;img.alt="Sampled video frame "+(index+1);
+    const label=document.createElement("small");label.textContent=(lang==="my"?"အချိန် ":"Time ")+frame.time+"s";
+    card.append(img,label);grid.appendChild(card);
+  });
+  $("frameCount").textContent=lang==="my"?("Frame "+frames.length+" ခု ထုတ်ယူပြီးပါပြီ။"):("Extracted "+frames.length+" sample frames.");
+}
 async function scan(){
 if(!file){
 $("fileInfo").textContent=lang==="my"?"စစ်ဆေးရန် ဗီဒီယိုကို အရင်ရွေးပါ။":"Please select a video first.";
@@ -244,6 +299,11 @@ const v=$("video");
 $("scanBtn").disabled=true;
 $("downloadBtn").disabled=true;
 try{
+$("frameCount").textContent=lang==="my"?"Frame များ ထုတ်ယူနေသည်...":"Extracting sample frames...";
+$("frameGrid").textContent="";
+const sampledFrames=await extractVideoFrames(file);
+showExtractedFrames(sampledFrames);
+if(!sampledFrames.length)throw new Error("No frames could be extracted.");
 
 const footage=$("footage").value;
 const music=$("music").value;
@@ -260,7 +320,10 @@ if(reused==="unknown"){points+=1;reasons.push("Reused footage status is unknown.
 const level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"1.6",
+version:"1.7",
+sampled_frame_count:sampledFrames.length,
+sampled_frame_timestamps_seconds:sampledFrames.map(x=>x.time),
+frame_extraction_status:"LOCAL_FRAME_EXTRACTION_ONLY_NOT_COPYRIGHT_MATCHING",
 platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
 audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
 platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
@@ -278,7 +341,7 @@ verification_breakdown:{footage_permission:footage,music_permission:music,licenc
 permission_evidence_attached:!!$("permissionEvidence").files.length,
 evidence_file_name:$("permissionEvidence").files[0]?.name||null,
 evidence_matches_content:$("evidenceMatches").checked,
-limitations:"This scan does not perform video/audio fingerprint matching or query copyright-owner databases. No match percentage or copyright clearance conclusion is available. Questionnaire answers are shown only as user-declared permission information."
+limitations:"This scan extracts sample frames locally for visual review only. It does NOT compare frames or audio against copyrighted reference databases, does NOT identify source movies or songs, and cannot confirm infringement or copyright clearance. Questionnaire answers are user-declared only."
 };
 $("riskLabel").className=points>=7?"bad":"warn";
 renderReport();
