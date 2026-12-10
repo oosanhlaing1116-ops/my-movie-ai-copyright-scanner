@@ -96,7 +96,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 
 <script>
 const $=id=>document.getElementById(id);
-let file=null, report=null, lang="en";
+let file=null, report=null, lang="en", videoObjectUrl=null;
 
 function toggleLang(){
 lang=lang==="en"?"my":"en";
@@ -106,20 +106,20 @@ $("scanBtn").textContent=lang==="my"?"ဗီဒီယို စစ်ဆေး�
 }
 
 $("videoFile").onchange=()=>{
-file=$("videoFile").files[0];
-if(!file)return;
+const selected=$("videoFile").files[0];
+if(!selected)return;
+file=selected;
 const video=$("video");
 $("scanBtn").disabled=true;
 $("downloadBtn").disabled=true;
 report=null;
 $("results").textContent="Loading video metadata...";
 $("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB";
-video.preload="auto";
-video.playsInline=true;
-video.setAttribute("playsinline","");
-video.src=URL.createObjectURL(file);
-video.hidden=false;
-video.load();
+video.pause();
+if(videoObjectUrl){
+URL.revokeObjectURL(videoObjectUrl);
+videoObjectUrl=null;
+}
 video.onloadedmetadata=()=>{
   if(Number.isFinite(video.duration)&&video.duration>0){
     $("results").textContent="Video selected. Ready to scan.";
@@ -132,6 +132,13 @@ video.onerror=()=>{
   $("results").textContent="This video could not be decoded. Try an MP4 with H.264 video and AAC audio.";
   $("scanBtn").disabled=true;
 };
+video.preload="auto";
+video.playsInline=true;
+video.setAttribute("playsinline","");
+videoObjectUrl=URL.createObjectURL(file);
+video.src=videoObjectUrl;
+video.hidden=false;
+video.load();
 };
 
 function getFrame(video){
@@ -256,7 +263,7 @@ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
 const url=URL.createObjectURL(blob);
 const a=document.createElement("a");
 a.href=url;a.download="my-movie-copyright-report.json";a.click();
-URL.revokeObjectURL(url);
+setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 </script>
 </body>
