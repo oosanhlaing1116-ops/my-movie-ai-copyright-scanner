@@ -54,6 +54,10 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 
 <div class="card">
 <h2>Content & Permission Check</h2>
+<label class="question">Upload permission / licence evidence (optional)
+<input id="permissionEvidence" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" style="display:block;margin-top:8px;color:#dce5f5">
+</label>
+<label class="question"><input id="evidenceMatches" type="checkbox"> I checked that this evidence covers this exact video footage AND music.</label>
 <label class="question">Do you have permission to use the movie footage?
 <select id="footage">
 <option value="unknown">Not sure / မသေချာ</option>
@@ -91,6 +95,8 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 </div>
 <p id="riskLabel">Waiting for scan...</p>
 <div id="clearanceStatus" class="pending">Copyright status: NOT VERIFIED / မူပိုင်ခွင့်အခြေအနေ အတည်မပြုရသေးပါ။</div>
+<div id="copyrightScore" style="font-size:42px;font-weight:800;margin:12px 0">—%</div>
+<div id="useDecision" class="pending" style="padding:12px;border-radius:10px">Permission not verified — do not use yet.</div>
 <div id="results">Your report will appear here.</div>
 <h3 id="segmentsTitle">Flagged timestamps / တွေ့ရှိသည့်အချိန်များ</h3>
 <div id="segments"><small>No flagged timestamps yet.</small></div>
@@ -170,13 +176,28 @@ card.append(title,thumbs,detail,jump);box.appendChild(card);
 function renderReport(){
 if(!report)return;
 const level=report.risk_level;
-const noVisualFlags=(report.dark_frame_times||[]).length===0&&(report.similar_frame_pairs||[]).length===0;
-const permissionsDeclared=report.questionnaire.footage_permission==="yes"&&report.questionnaire.music_permission==="yes";
+const footage=report.questionnaire.footage_permission;
+const music=report.questionnaire.music_permission;
+const evidence=!!report.permission_evidence_attached;
+const evidenceMatches=!!report.evidence_matches_content;
+let score=80, decision="Permission not verified — do not use yet.", decisionMy="အသုံးပြုခွင့် အတည်မပြုရသေးပါ — မသုံးပါနှင့်။";
+let blocked=footage==="no"||music==="no";
+if(blocked){score=0;decision="BLOCKED — permission denied / confirmed unavailable. Do not use this video.";decisionMy="တားမြစ်ထားသည် — အသုံးပြုခွင့်မရှိပါ။ ဤဗီဒီယိုကို မသုံးပါနှင့်။";}
+else if(footage==="unknown"||music==="unknown"){score=80;decision="Unclear permission — do not use until verified.";decisionMy="ခွင့်ပြုချက် မသေချာပါ — အတည်ပြုမပြီးမချင်း မသုံးပါနှင့်။";}
+else if(evidenceMatches&&evidence){score=99;decision="Evidence attached and marked as matching this content; independent verification is still pending.";decisionMy="အထောက်အထားတင်ထားပြီး ဤအကြောင်းအရာနှင့် ကိုက်ညီကြောင်း အမှတ်အသားပြုထားသည်။ သီးခြားအတည်ပြုစစ်ဆေးမှု လိုအပ်သေးသည်။";}
+else if(evidence){score=98;decision="Evidence attached, but its coverage has not been confirmed.";decisionMy="အထောက်အထားတင်ထားသည်။ သို့သော် ဤဗီဒီယိုနှင့် ကိုက်ညီမှု မအတည်ပြုရသေးပါ။";}
+else{score=90;decision="Permission self-declared only — upload and verify the licence before use.";decisionMy="ကိုယ်တိုင်ခွင့်ပြုချက်ရှိကြောင်း ဖြေထားခြင်းသာဖြစ်သည် — လိုင်စင်အထောက်အထားကို စစ်ဆေးပြီးမှ သုံးပါ။";}
 const status=$("clearanceStatus");
-status.className=noVisualFlags&&permissionsDeclared?"clear":"pending";
-status.textContent=noVisualFlags&&permissionsDeclared
-?(lang==="my"?"စစ်ဆေးမှုတွင် Visual Flag မတွေ့ပါ။ သို့သော် ၁၀၀% မူပိုင်ခွင့်ကင်းကြောင်း အတည်ပြုထားခြင်း မဟုတ်ပါ။":"No visual flags detected and permissions were self-declared. Copyright is NOT 100% verified.")
-:(lang==="my"?"မူပိုင်ခွင့်အခြေအနေ အတည်မပြုရသေးပါ။":"Copyright status: NOT VERIFIED");
+status.className=blocked?"pending":"pending";
+status.textContent=blocked
+?(lang==="my"?"Copyright ခွင့်ပြုချက်မရှိကြောင်း ဖော်ပြထားသည်။ အသုံးမပြုရ။":"Permission unavailable: use is blocked.")
+:(lang==="my"?"မူပိုင်ခွင့်ကင်းရှင်းကြောင်း အတည်ပြုချက် မရသေးပါ။":"Copyright clearance has not been independently verified.");
+$("copyrightScore").textContent=score+"%";
+$("copyrightScore").style.color=score===0?"#ff8585":score>=98?"#ffcf75":"#ffcf75";
+const decisionBox=$("useDecision");
+decisionBox.className="pending";
+decisionBox.textContent=lang==="my"?decisionMy:decision;
+
 $("riskLabel").textContent=lang==="my"
 ?"အန္တရာယ်သုံးသပ်ချက်: "+(level==="HIGH"?"မြင့်":level==="MEDIUM"?"အလယ်အလတ်":"ပြန်လည်စစ်ဆေးရန်လို")+" · "+report.risk_score+" မှတ်"
 :"Risk assessment: "+level+" · "+report.risk_score+" points";
@@ -335,7 +356,10 @@ questionnaire:{footage_permission:footage,music_permission:music,original_commen
 risk_level:level,
 risk_score:points,
 findings:reasons,
-limitations:"No Facebook Rights Manager access. No copyright reference database matching. Not legal advice. No SAFE or copyright-free guarantee."
+permission_evidence_attached:!!$("permissionEvidence").files.length,
+evidence_file_name:$("permissionEvidence").files[0]?.name||null,
+evidence_matches_content:$("evidenceMatches").checked,
+limitations:"No Facebook Rights Manager access. No copyright reference database matching. Permission evidence is not independently authenticated. 98%/99% describe evidence completeness only, not copyright-free probability. 100% requires independent rights-holder/licence verification."
 };
 $("frameCount").textContent=frames.length;
 $("darkCount").textContent=dark.length;
