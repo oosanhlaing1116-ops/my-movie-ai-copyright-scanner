@@ -111,7 +111,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <p id="noticeText">This scanner highlights only potential copyright-risk areas based on your answers. It does not connect to private rights databases or confirm infringement.</p>
 </div>
 </main>
-<footer id="footerText">MY MOVIE AI COPYRIGHT SCANNER · Build 1.5</footer>
+<footer id="footerText">MY MOVIE AI COPYRIGHT SCANNER · Build 1.6</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -191,7 +191,7 @@ set("rightsDbText","NOT CONNECTED — authorized access to platform rights-manag
 set("platformWarning","A visual comparison or music title lookup is not proof of copyright clearance. GitHub Pages cannot securely store private API keys or run a private backend.","ပုံရိပ်နှိုင်းယှဉ်မှု သို့မဟုတ် သီချင်းအမည်ရှာဖွေမှုသည် မူပိုင်ခွင့်ကင်းရှင်းကြောင်း သက်သေမဟုတ်ပါ။ GitHub Pages တွင် လျှို့ဝှက် API Key များကို လုံခြုံစွာသိမ်းဆည်း၍ ကိုယ်ပိုင် Backend မလည်ပတ်နိုင်ပါ။");
 set("noticeHeading","⚠️ Important Notice","⚠️ အရေးကြီးသတိပေးချက်");
 set("noticeText","This scanner highlights only potential copyright-risk areas based on your answers. It does not connect to private rights databases or confirm infringement.","ဤစနစ်သည် သင့်အဖြေများအပေါ် အခြေခံ၍ မူပိုင်ခွင့်အန္တရာယ်ရှိနိုင်သည့် အချက်များကိုသာ ဖော်ပြပါသည်။ သီးသန့်မူပိုင်ခွင့်ဒေတာဘေ့စ်များနှင့် ချိတ်ဆက်ထားခြင်းမရှိသလို ချိုးဖောက်မှုကိုလည်း အတည်မပြုနိုင်ပါ။");
-set("footerText","MY MOVIE AI COPYRIGHT SCANNER · Build 1.4","MY MOVIE AI မူပိုင်ခွင့်စစ်ဆေးရေး · Build 1.5");
+set("footerText","MY MOVIE AI COPYRIGHT SCANNER · Build 1.6","MY MOVIE AI မူပိုင်ခွင့်စစ်ဆေးရေး · Build 1.6");
 if(!file) $("fileInfo").textContent=my?"ဗီဒီယို မရွေးရသေးပါ။":"No video selected.";
 document.querySelectorAll("select option[data-en]").forEach(o=>o.textContent=o.getAttribute(my?"data-my":"data-en"));
 document.querySelectorAll("#platformChecks label").forEach((l,i)=>{l.lastChild.textContent=" "+(my?["ယူကျု","ဖေ့စ်ဘွတ်","တစ်တော့"][i]:["YouTube","Facebook","TikTok"][i]);});
@@ -202,31 +202,31 @@ if(report)renderReport();
 $("videoFile").onchange=()=>{
 const selected=$("videoFile").files[0];
 if(!selected)return;
+if(!selected.type.startsWith("video/")){
+  $("fileInfo").textContent=lang==="my"?"ဗီဒီယိုဖိုင်ကိုသာ ရွေးချယ်ပါ။":"Please choose a video file.";
+  $("scanBtn").disabled=true;
+  return;
+}
 file=selected;
 const video=$("video");
-$("scanBtn").disabled=true;
+$("scanBtn").disabled=false;
 $("downloadBtn").disabled=true;
 report=null;
-$("fileInfo").textContent=lang==="my"?"ဗီဒီယိုအချက်အလက် ဖတ်နေသည်...":"Loading video metadata...";
-$("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB";
+$("fileInfo").textContent=(lang==="my"?"ဗီဒီယိုရွေးပြီးပါပြီ — ":"Video selected — ")+file.name+" · "+(file.size/1048576).toFixed(2)+" MB";
 video.pause();
 if(videoObjectUrl){
-URL.revokeObjectURL(videoObjectUrl);
-videoObjectUrl=null;
+  URL.revokeObjectURL(videoObjectUrl);
+  videoObjectUrl=null;
 }
+video.onerror=()=>{
+  $("fileInfo").textContent=(lang==="my"?"ဗီဒီယို Preview မဖွင့်နိုင်ပါ။ သို့သော် ခွင့်ပြုချက်အချက်အလက်ကို စစ်ဆေးနိုင်ပါသည် — ":"Video preview could not be decoded. You can still review the permission answers — ")+file.name;
+};
 video.onloadedmetadata=()=>{
   if(Number.isFinite(video.duration)&&video.duration>0){
-    $("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB · "+(lang==="my"?"စစ်ဆေးရန် အသင့်ဖြစ်ပါပြီ":"Ready to scan");
-    $("scanBtn").disabled=false;
-  }else{
-    $("fileInfo").textContent=lang==="my"?"ဗီဒီယိုကြာချိန်ကို မဖတ်နိုင်ပါ။ H.264 MP4 ကို စမ်းကြည့်ပါ။":"Unable to read video duration. Try an H.264 MP4.";
+    $("fileInfo").textContent=(lang==="my"?"ဗီဒီယိုရွေးပြီးပါပြီ — ":"Video selected — ")+file.name+" · "+(file.size/1048576).toFixed(2)+" MB · "+video.duration.toFixed(1)+"s";
   }
 };
-video.onerror=()=>{
-  $("fileInfo").textContent=lang==="my"?"ဤဗီဒီယိုကို ဖွင့်မဖတ်နိုင်ပါ။ H.264 နှင့် AAC ပါသော MP4 ကို စမ်းကြည့်ပါ။":"This video could not be decoded. Try an MP4 with H.264 video and AAC audio.";
-  $("scanBtn").disabled=true;
-};
-video.preload="auto";
+video.preload="metadata";
 video.playsInline=true;
 video.setAttribute("playsinline","");
 videoObjectUrl=URL.createObjectURL(file);
@@ -244,10 +244,7 @@ const v=$("video");
 $("scanBtn").disabled=true;
 $("downloadBtn").disabled=true;
 try{
-if(!Number.isFinite(v.duration)||v.duration<=0){
-$("fileInfo").textContent=lang==="my"?"ဗီဒီယိုကြာချိန်ကို မဖတ်နိုင်ပါ။ ဗီဒီယိုကို ပြန်ရွေးပါ။":"Unable to read video duration. Please reselect the video.";
-return;
-}
+
 const footage=$("footage").value;
 const music=$("music").value;
 const commentary=$("commentary").value;
@@ -263,13 +260,13 @@ if(reused==="unknown"){points+=1;reasons.push("Reused footage status is unknown.
 const level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"1.5",
+version:"1.6",
 platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
 audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
 platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
 file:file.name,
 size_bytes:file.size,
-duration_seconds:Number(v.duration.toFixed(2)),
+duration_seconds:Number.isFinite(v.duration)&&v.duration>0?Number(v.duration.toFixed(2)):null,
 questionnaire:{footage_permission:footage,music_permission:music,original_commentary:commentary,mostly_reused_scenes:reused},
 risk_level:"NOT_ASSESSED",
 risk_score:null,
