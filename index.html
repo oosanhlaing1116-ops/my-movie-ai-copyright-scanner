@@ -109,11 +109,29 @@ $("videoFile").onchange=()=>{
 file=$("videoFile").files[0];
 if(!file)return;
 const video=$("video");
+$("scanBtn").disabled=true;
+$("downloadBtn").disabled=true;
+report=null;
+$("results").textContent="Loading video metadata...";
+$("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB";
+video.preload="auto";
+video.playsInline=true;
+video.setAttribute("playsinline","");
 video.src=URL.createObjectURL(file);
 video.hidden=false;
-$("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB";
-$("scanBtn").disabled=false;
-$("results").textContent="Video selected. Ready to scan.";
+video.load();
+video.onloadedmetadata=()=>{
+  if(Number.isFinite(video.duration)&&video.duration>0){
+    $("results").textContent="Video selected. Ready to scan.";
+    $("scanBtn").disabled=false;
+  }else{
+    $("results").textContent="Unable to read video duration. Try an H.264 MP4.";
+  }
+};
+video.onerror=()=>{
+  $("results").textContent="This video could not be decoded. Try an MP4 with H.264 video and AAC audio.";
+  $("scanBtn").disabled=true;
+};
 };
 
 function getFrame(video){
@@ -155,10 +173,28 @@ let frames=[],dark=[],repeated=[];
 try{
 for(let i=0;i<total;i++){
 const time=duration*(i+0.5)/total;
-v.currentTime=time;
 await new Promise((resolve,reject)=>{
-const timer=setTimeout(()=>reject(new Error("Frame timeout")),10000);
-v.addEventListener("seeked",()=>{clearTimeout(timer);resolve()},{once:true});
+let settled=false;
+const cleanup=()=>{
+clearTimeout(timer);
+v.removeEventListener("seeked",onSeeked);
+v.removeEventListener("error",onError);
+};
+const finish=(error)=>{
+if(settled)return;
+settled=true;
+cleanup();
+if(error)reject(error);else resolve();
+};
+const onSeeked=()=>finish();
+const onError=()=>finish(new Error("Video decoding error"));
+const timer=setTimeout(()=>finish(new Error("Frame timeout")),15000);
+v.addEventListener("seeked",onSeeked,{once:true});
+v.addEventListener("error",onError,{once:true});
+try{
+v.currentTime=time;
+if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-time)<0.05)finish();
+}catch(error){finish(error);}
 });
 const frame=getFrame(v);
 frames.push({time:Number(time.toFixed(2)),...frame});
