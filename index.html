@@ -92,7 +92,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <div id="hotspots"><small>Only potential risk areas will be listed here. No “copyright-free” result is shown.</small></div>
 <p class="warn" id="scanLimitation">This version does not connect to copyright-owner reference databases or audio fingerprint services. It can flag risk based on your answers, but cannot identify an exact copyrighted source or confirm infringement.</p>
 <button id="downloadBtn" disabled>⬇ Download JSON Report</button>
-</div>>
+</div>
 
 <div class="card" id="platformChecks">
 <h2>🌐 Platform Copyright Matching</h2>
@@ -107,10 +107,10 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 
 <div class="card">
 <h3>⚠️ Important Notice</h3>
-<p>This scanner checks selected visual indicators only. It does not connect to Facebook Rights Manager or any private copyright database. It cannot confirm whether a video is copyright-free or guaranteed safe.</p>
+<p>This scanner highlights only potential copyright-risk areas based on your answers. It does not connect to private rights databases or confirm infringement.</p>
 </div>
 </main>
-<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 1.0</footer>
+<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 1.1</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -179,7 +179,7 @@ const video=$("video");
 $("scanBtn").disabled=true;
 $("downloadBtn").disabled=true;
 report=null;
-$("results").textContent="Loading video metadata...";
+$("fileInfo").textContent="Loading video metadata...";
 $("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB";
 video.pause();
 if(videoObjectUrl){
@@ -188,14 +188,14 @@ videoObjectUrl=null;
 }
 video.onloadedmetadata=()=>{
   if(Number.isFinite(video.duration)&&video.duration>0){
-    $("results").textContent="Video selected. Ready to scan.";
+    $("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB · Ready to scan";
     $("scanBtn").disabled=false;
   }else{
-    $("results").textContent="Unable to read video duration. Try an H.264 MP4.";
+    $("fileInfo").textContent="Unable to read video duration. Try an H.264 MP4.";
   }
 };
 video.onerror=()=>{
-  $("results").textContent="This video could not be decoded. Try an MP4 with H.264 video and AAC audio.";
+  $("fileInfo").textContent="This video could not be decoded. Try an MP4 with H.264 video and AAC audio.";
   $("scanBtn").disabled=true;
 };
 video.preload="auto";
@@ -207,57 +207,12 @@ video.hidden=false;
 video.load();
 };
 
-function getFrame(video){
-const c=document.createElement("canvas");
-c.width=160;c.height=90;
-const ctx=c.getContext("2d",{willReadFrequently:true});
-ctx.drawImage(video,0,0,160,90);
-return {thumbnail:c.toDataURL("image/jpeg",0.62)};
-}
-
 async function scan(){
 if(!file)return;
 const v=$("video");
 $("scanBtn").disabled=true;
-$("results").textContent="Scanning video frames...";
-const duration=v.duration;
-if(!Number.isFinite(duration)||duration<=0){
-$("results").textContent="Unable to read video duration.";
-$("scanBtn").disabled=false;return;
-}
-const total=Math.min(24,Math.max(4,Math.ceil(duration/5)));
-let frames=[];
-try{
-for(let i=0;i<total;i++){
-const time=duration*(i+0.5)/total;
-await new Promise((resolve,reject)=>{
-let settled=false;
-const cleanup=()=>{
-clearTimeout(timer);
-v.removeEventListener("seeked",onSeeked);
-v.removeEventListener("error",onError);
-};
-const finish=(error)=>{
-if(settled)return;
-settled=true;
-cleanup();
-if(error)reject(error);else resolve();
-};
-const onSeeked=()=>finish();
-const onError=()=>finish(new Error("Video decoding error"));
-const timer=setTimeout(()=>finish(new Error("Frame timeout")),15000);
-v.addEventListener("seeked",onSeeked,{once:true});
-v.addEventListener("error",onError,{once:true});
-try{
-v.currentTime=time;
-if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-time)<0.05)finish();
-}catch(error){finish(error);}
-});
-const frame=getFrame(v);
-frames.push({time:Number(time.toFixed(2)),...frame});
-}
-}catch(e){
-$("results").textContent="Could not scan all frames. Try another video format.";
+if(!Number.isFinite(v.duration)||v.duration<=0){
+$("fileInfo").textContent="Unable to read video duration.";
 $("scanBtn").disabled=false;return;
 }
 const footage=$("footage").value;
@@ -283,7 +238,7 @@ platform_rights_database_status:"NOT_CONNECTED — authorized platform access no
 file:file.name,
 size_bytes:file.size,
 duration_seconds:Number(duration.toFixed(2)),
-sampled_frames:frames.length,
+
 
 questionnaire:{footage_permission:footage,music_permission:music,original_commentary:commentary,mostly_reused_scenes:reused},
 risk_level:level,
@@ -293,7 +248,7 @@ verification_breakdown:{footage_permission:footage,music_permission:music,licenc
 permission_evidence_attached:!!$("permissionEvidence").files.length,
 evidence_file_name:$("permissionEvidence").files[0]?.name||null,
 evidence_matches_content:$("evidenceMatches").checked,
-limitations:"This scanner lists potential risk areas based on the user questionnaire only. It does not identify exact copyrighted sources or perform audio/video fingerprint matching. Visual similarity and dark-frame checks are not performed or displayed. No copyright-free result is issued."
+limitations:"This scanner lists potential risk areas based on the user questionnaire only. It does not identify exact copyrighted sources or perform audio/video fingerprint matching. No copyright-free result is issued."
 };
 $("riskLabel").className=points>=7?"bad":"warn";
 renderReport();
