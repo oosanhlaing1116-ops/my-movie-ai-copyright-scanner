@@ -87,8 +87,9 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 </div>
 
 <div class="card">
-<h2 id="riskHeading">⚠️ COPYRIGHT RISK FOUND</h2>
-<p id="riskLabel">Upload a video and scan to review possible copyright-risk areas.</p>
+<h2 id="riskHeading">🔎 COPYRIGHT MATCH RESULT</h2>
+<p id="riskLabel">No copyright database scan has been performed. Select a video to review the declared permissions; this is not a match result.</p>
+<div class="stat"><div><small id="matchStatusLabel">Match status</small><p id="matchStatusValue" class="warn">NOT CHECKED</p></div><div><small id="coverageLabel">Reference database coverage</small><p id="coverageValue">0% — not connected</p></div><div><small id="matchPercentLabel">Confirmed match rate</small><p id="matchPercentValue">N/A</p></div></div>
 <div id="hotspots"><small id="hotspotIntro">Only potential risk areas will be listed here. No “copyright-free” result is shown.</small></div>
 <p class="warn" id="scanLimitation">This version does not connect to copyright-owner reference databases or audio fingerprint services. It can flag risk based on your answers, but cannot identify an exact copyrighted source or confirm infringement.</p>
 <button id="downloadBtn" disabled>⬇ Download JSON Report</button>
@@ -110,7 +111,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <p id="noticeText">This scanner highlights only potential copyright-risk areas based on your answers. It does not connect to private rights databases or confirm infringement.</p>
 </div>
 </main>
-<footer id="footerText">MY MOVIE AI COPYRIGHT SCANNER · Build 1.4</footer>
+<footer id="footerText">MY MOVIE AI COPYRIGHT SCANNER · Build 1.5</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -146,10 +147,12 @@ card.append(title,risk,detail);root.appendChild(card);
 }
 function renderReport(){
 if(!report)return;
-const level=report.risk_level;
 $("riskLabel").textContent=lang==="my"
-?"စစ်ဆေးမှုအဆင့်: "+(level==="HIGH"?"မြင့်":level==="MEDIUM"?"အလယ်အလတ်":"ပြန်လည်စစ်ဆေးရန်လို")
-:"Review level: "+level;
+?"ဤဗီဒီယိုကို မူပိုင်ခွင့်ဒေတာဘေ့စ်ဖြင့် အမှန်တကယ်တိုက်စစ်ထားခြင်း မရှိသေးပါ။ အောက်ပါအချက်များသည် သင်ဖြေထားသော ခွင့်ပြုချက်အချက်အလက်များကိုသာ ပြသခြင်းဖြစ်သည်။"
+:"This video has NOT been matched against a copyright reference database. The items below reflect only the permission answers you provided.";
+$("matchStatusValue").textContent=lang==="my"?"မစစ်ဆေးရသေးပါ":"NOT CHECKED";
+$("coverageValue").textContent=lang==="my"?"0% — မချိတ်ဆက်ရသေးပါ":"0% — not connected";
+$("matchPercentValue").textContent=lang==="my"?"မရရှိသေးပါ":"N/A";
 renderHotspots();
 }
 function toggleLang(){
@@ -169,7 +172,13 @@ set("footageLabel","Do you have permission to use the movie footage?","ရုပ
 set("musicLabel","Do you have permission to use the music?","တေးဂီတကို အသုံးပြုရန် ခွင့်ပြုချက်ရှိပါသလား။");
 set("commentaryLabel","Does your video contain original commentary or analysis?","ဗီဒီယိုတွင် ကိုယ်ပိုင်ရှင်းလင်းချက် သို့မဟုတ် သုံးသပ်ချက် ပါဝင်ပါသလား။");
 set("reusedLabel","Is the footage mostly reused movie scenes?","ဗီဒီယိုအများစုသည် ရုပ်ရှင်ဇာတ်ဝင်ခန်းများကို ပြန်လည်အသုံးပြုထားခြင်းလား။");
-set("riskHeading","⚠️ COPYRIGHT RISK FOUND","⚠️ မူပိုင်ခွင့်အန္တရာယ် တွေ့ရှိချက်");
+set("riskHeading","🔎 COPYRIGHT MATCH RESULT","🔎 မူပိုင်ခွင့် ကိုက်ညီမှုရလဒ်");
+set("matchStatusLabel","Match status","ကိုက်ညီမှုအခြေအနေ");
+set("coverageLabel","Reference database coverage","ဒေတာဘေ့စ်စစ်ဆေးနိုင်မှု");
+set("matchPercentLabel","Confirmed match rate","အတည်ပြုကိုက်ညီမှုရာခိုင်နှုန်း");
+set("matchStatusValue","NOT CHECKED","မစစ်ဆေးရသေးပါ");
+set("coverageValue","0% — not connected","0% — မချိတ်ဆက်ရသေးပါ");
+set("matchPercentValue","N/A","မရရှိသေးပါ");
 set("hotspotIntro","Only potential risk areas will be listed here. No “copyright-free” result is shown.","မူပိုင်ခွင့်အန္တရာယ်ရှိနိုင်သည့် အချက်များကိုသာ ဖော်ပြပါမည်။ မူပိုင်ခွင့်ကင်းရှင်းကြောင်း အတည်မပြုပါ။");
 set("scanLimitation","This scanner is not connected to copyright-owner databases or audio fingerprint services. It can flag risk based on your answers, but cannot identify an exact copyrighted source or confirm infringement.","ဤစနစ်သည် မူပိုင်ခွင့်ပိုင်ရှင်များ၏ ဒေတာဘေ့စ် သို့မဟုတ် အသံလက်ဗွေတိုက်စစ်စနစ်နှင့် ချိတ်ဆက်ထားခြင်းမရှိသေးပါ။ သင့်အဖြေများအပေါ် အခြေခံ၍ အန္တရာယ်ရှိနိုင်သည့်အချက်များကိုသာ ဖော်ပြနိုင်ပြီး မူပိုင်ခွင့်ချိုးဖောက်မှုကို အတည်မပြုနိုင်ပါ။");
 set("downloadBtn","⬇ Download JSON Report","⬇ JSON အစီရင်ခံစာ ဒေါင်းလုဒ်လုပ်ရန်");
@@ -182,7 +191,7 @@ set("rightsDbText","NOT CONNECTED — authorized access to platform rights-manag
 set("platformWarning","A visual comparison or music title lookup is not proof of copyright clearance. GitHub Pages cannot securely store private API keys or run a private backend.","ပုံရိပ်နှိုင်းယှဉ်မှု သို့မဟုတ် သီချင်းအမည်ရှာဖွေမှုသည် မူပိုင်ခွင့်ကင်းရှင်းကြောင်း သက်သေမဟုတ်ပါ။ GitHub Pages တွင် လျှို့ဝှက် API Key များကို လုံခြုံစွာသိမ်းဆည်း၍ ကိုယ်ပိုင် Backend မလည်ပတ်နိုင်ပါ။");
 set("noticeHeading","⚠️ Important Notice","⚠️ အရေးကြီးသတိပေးချက်");
 set("noticeText","This scanner highlights only potential copyright-risk areas based on your answers. It does not connect to private rights databases or confirm infringement.","ဤစနစ်သည် သင့်အဖြေများအပေါ် အခြေခံ၍ မူပိုင်ခွင့်အန္တရာယ်ရှိနိုင်သည့် အချက်များကိုသာ ဖော်ပြပါသည်။ သီးသန့်မူပိုင်ခွင့်ဒေတာဘေ့စ်များနှင့် ချိတ်ဆက်ထားခြင်းမရှိသလို ချိုးဖောက်မှုကိုလည်း အတည်မပြုနိုင်ပါ။");
-set("footerText","MY MOVIE AI COPYRIGHT SCANNER · Build 1.4","MY MOVIE AI မူပိုင်ခွင့်စစ်ဆေးရေး · Build 1.4");
+set("footerText","MY MOVIE AI COPYRIGHT SCANNER · Build 1.4","MY MOVIE AI မူပိုင်ခွင့်စစ်ဆေးရေး · Build 1.5");
 if(!file) $("fileInfo").textContent=my?"ဗီဒီယို မရွေးရသေးပါ။":"No video selected.";
 document.querySelectorAll("select option[data-en]").forEach(o=>o.textContent=o.getAttribute(my?"data-my":"data-en"));
 document.querySelectorAll("#platformChecks label").forEach((l,i)=>{l.lastChild.textContent=" "+(my?["ယူကျု","ဖေ့စ်ဘွတ်","တစ်တော့"][i]:["YouTube","Facebook","TikTok"][i]);});
@@ -254,7 +263,7 @@ if(reused==="unknown"){points+=1;reasons.push("Reused footage status is unknown.
 const level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"1.3",
+version:"1.5",
 platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
 audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
 platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
@@ -262,14 +271,17 @@ file:file.name,
 size_bytes:file.size,
 duration_seconds:Number(v.duration.toFixed(2)),
 questionnaire:{footage_permission:footage,music_permission:music,original_commentary:commentary,mostly_reused_scenes:reused},
-risk_level:level,
-risk_score:points,
+risk_level:"NOT_ASSESSED",
+risk_score:null,
+match_status:"NOT_CHECKED",
+confirmed_match_percentage:null,
+reference_database_coverage_percentage:0,
 findings:reasons,
 verification_breakdown:{footage_permission:footage,music_permission:music,licence_document:$("permissionEvidence").files.length?($("evidenceMatches").checked?"uploaded_user_marked_match_not_authenticated":"uploaded_match_unconfirmed"):"not_uploaded",platform_matching:"not_connected",audio_fingerprinting:"not_connected",independent_rights_clearance:"not_performed"},
 permission_evidence_attached:!!$("permissionEvidence").files.length,
 evidence_file_name:$("permissionEvidence").files[0]?.name||null,
 evidence_matches_content:$("evidenceMatches").checked,
-limitations:"This scanner evaluates questionnaire answers only. It does not scan video/audio fingerprints or query copyright-owner databases. It cannot certify a video as copyright-free."
+limitations:"This scan does not perform video/audio fingerprint matching or query copyright-owner databases. No match percentage or copyright clearance conclusion is available. Questionnaire answers are shown only as user-declared permission information."
 };
 $("riskLabel").className=points>=7?"bad":"warn";
 renderReport();
