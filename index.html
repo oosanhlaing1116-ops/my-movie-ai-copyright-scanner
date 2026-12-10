@@ -181,6 +181,9 @@ set("musicLabel","Do you have permission to use the music?","တေးဂီတ�
 set("commentaryLabel","Does your video contain original commentary or analysis?","ဗီဒီယိုတွင် ကိုယ်ပိုင်ရှင်းလင်းချက် သို့မဟုတ် သုံးသပ်ချက် ပါဝင်ပါသလား။");
 set("reusedLabel","Is the footage mostly reused movie scenes?","ဗီဒီယိုအများစုသည် ရုပ်ရှင်ဇာတ်ဝင်ခန်းများကို ပြန်လည်အသုံးပြုထားခြင်းလား။");
 set("riskHeading","🔎 COPYRIGHT MATCH RESULT","🔎 မူပိုင်ခွင့် ကိုက်ညီမှုရလဒ်");
+set("frameHeading","🎞️ Sampled video frames","🎞️ ဗီဒီယို Frame နမူနာများ");
+set("frameIntro","Frames are extracted locally from your video for visual review. They are not automatically matched to a copyright-owner database.","ဗီဒီယိုမှ Frame နမူနာများကို ဤစက်ပေါ်တွင် ထုတ်ယူ၍ ကြည့်ရှုနိုင်သည်။ မူပိုင်ခွင့်ဒေတာဘေ့စ်နှင့် အလိုအလျောက်တိုက်စစ်ခြင်း မဟုတ်ပါ။");
+if(!$("frameGrid").children.length)$("frameCount").textContent=my?"Frame များ မထုတ်ယူရသေးပါ။":"No frames extracted yet.";
 set("matchStatusLabel","Match status","ကိုက်ညီမှုအခြေအနေ");
 set("coverageLabel","Reference database coverage","ဒေတာဘေ့စ်စစ်ဆေးနိုင်မှု");
 set("matchPercentLabel","Confirmed match rate","အတည်ပြုကိုက်ညီမှုရာခိုင်နှုန်း");
