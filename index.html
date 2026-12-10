@@ -98,11 +98,39 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 const $=id=>document.getElementById(id);
 let file=null, report=null, lang="en", videoObjectUrl=null;
 
+function translatedReason(reason){
+if(lang!=="my")return reason;
+const map={
+"No footage permission confirmed.":"ရုပ်ရှင်ဗီဒီယိုဖိုင် အသုံးပြုခွင့် မရှိကြောင်း ဖြေထားသည်။",
+"Footage permission is unknown.":"ရုပ်ရှင်ဗီဒီယိုဖိုင် အသုံးပြုခွင့် ရှိ၊ မရှိ မသေချာပါ။",
+"No music permission confirmed.":"တေးဂီတ အသုံးပြုခွင့် မရှိကြောင်း ဖြေထားသည်။",
+"Music permission is unknown.":"တေးဂီတ အသုံးပြုခွင့် ရှိ၊ မရှိ မသေချာပါ။",
+"No original commentary declared.":"မူရင်းရှင်းလင်းချက် သို့မဟုတ် သုံးသပ်ချက် မပါကြောင်း ဖြေထားသည်။",
+"Mostly reused movie scenes declared.":"အများစုမှာ မူရင်းရုပ်ရှင်ဇာတ်ဝင်ခန်းများကို ပြန်လည်အသုံးပြုထားကြောင်း ဖြေထားသည်။",
+"Reused footage status is unknown.":"ပြန်လည်အသုံးပြုထားသော ဗီဒီယိုအခြေအနေ မသေချာပါ။",
+"Dark frames detected. This is a visual quality flag, not proof of copyright infringement.":"အလင်းနည်းသော Frame များ တွေ့ရှိသည်။ ၎င်းသည် ရုပ်ပုံအရည်အသွေးဆိုင်ရာ သတိပေးချက်သာဖြစ်ပြီး မူပိုင်ခွင့်ချိုးဖောက်မှု သက်သေမဟုတ်ပါ။",
+"Similar sampled frames detected. This is not a copyright match.":"ဆင်တူသော Frame များ တွေ့ရှိသည်။ ၎င်းသည် မူပိုင်ခွင့်တိုက်စစ်မှု မဟုတ်ပါ။"
+};
+return map[reason]||reason;
+}
+function renderReport(){
+if(!report)return;
+const level=report.risk_level;
+$("riskLabel").textContent=lang==="my"
+?"အန္တရာယ်သုံးသပ်ချက်: "+(level==="HIGH"?"မြင့်":level==="MEDIUM"?"အလယ်အလတ်":"ပြန်လည်စစ်ဆေးရန်လို")+" · "+report.risk_score+" မှတ်"
+:"Risk assessment: "+level+" · "+report.risk_score+" points";
+$("results").textContent=report.findings.length
+?report.findings.map((x,i)=>(i+1)+". "+translatedReason(x)).join("\\n")
+:(lang==="my"?"မေးခွန်းများအရ အန္တရာယ်ညွှန်ပြချက် မတွေ့ပါ။ သို့သော် မူပိုင်ခွင့်အခြေအနေကို အတည်မပြုနိုင်ပါ။":"No questionnaire risk indicators were selected. Copyright status is still unverified.");
+}
 function toggleLang(){
 lang=lang==="en"?"my":"en";
+document.documentElement.lang=lang==="my"?"my":"en";
 $("heading").textContent=lang==="my"?"ဗီဒီယို မူပိုင်ခွင့်အန္တရာယ် စစ်ဆေးရန်":"Video Risk Scanner";
 $("intro").textContent=lang==="my"?"ဗီဒီယိုတင်ပြီး အန္တရာယ်ညွှန်ပြချက်များကို စစ်ဆေးပါ။":"Upload your Movie Recap video for a preliminary risk review.";
 $("scanBtn").textContent=lang==="my"?"ဗီဒီယို စစ်ဆေးမည်":"🔍 Scan Video";
+$("riskLabel").textContent=report?"":"Waiting for scan...";
+if(report)renderReport();
 }
 
 $("videoFile").onchange=()=>{
@@ -249,9 +277,8 @@ limitations:"No Facebook Rights Manager access. No copyright reference database 
 $("frameCount").textContent=frames.length;
 $("darkCount").textContent=dark.length;
 $("repeatCount").textContent=repeated.length;
-$("riskLabel").textContent="Risk assessment: "+level+" · "+points+" points";
 $("riskLabel").className=points>=7?"bad":"warn";
-$("results").textContent=reasons.length?reasons.map((x,i)=>(i+1)+". "+x).join("\n"):"No questionnaire risk indicators were selected. Copyright status is still unverified.";
+renderReport();
 $("downloadBtn").disabled=false;
 $("scanBtn").disabled=false;
 }
