@@ -227,12 +227,17 @@ video.load();
 };
 
 async function scan(){
-if(!file)return;
+if(!file){
+$("fileInfo").textContent=lang==="my"?"စစ်ဆေးရန် ဗီဒီယိုကို အရင်ရွေးပါ။":"Please select a video first.";
+return;
+}
 const v=$("video");
 $("scanBtn").disabled=true;
+$("downloadBtn").disabled=true;
+try{
 if(!Number.isFinite(v.duration)||v.duration<=0){
-$("fileInfo").textContent="Unable to read video duration.";
-$("scanBtn").disabled=false;return;
+$("fileInfo").textContent=lang==="my"?"ဗီဒီယိုကြာချိန်ကို မဖတ်နိုင်ပါ။ ဗီဒီယိုကို ပြန်ရွေးပါ။":"Unable to read video duration. Please reselect the video.";
+return;
 }
 const footage=$("footage").value;
 const music=$("music").value;
@@ -246,33 +251,35 @@ if(music==="unknown"){points+=2;reasons.push("Music permission is unknown.");}
 if(commentary==="no"){points+=2;reasons.push("No original commentary declared.");}
 if(reused==="yes"){points+=2;reasons.push("Mostly reused movie scenes declared.");}
 if(reused==="unknown"){points+=1;reasons.push("Reused footage status is unknown.");}
-
-let level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
+const level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"1.0",
+version:"1.3",
 platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
 audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
 platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
 file:file.name,
 size_bytes:file.size,
-duration_seconds:Number(duration.toFixed(2)),
-
-
+duration_seconds:Number(v.duration.toFixed(2)),
 questionnaire:{footage_permission:footage,music_permission:music,original_commentary:commentary,mostly_reused_scenes:reused},
 risk_level:level,
 risk_score:points,
 findings:reasons,
-verification_breakdown:{footage_permission:footage,music_permission:music,licence_document:$("permissionEvidence").files.length ? ( $("evidenceMatches").checked ? "uploaded_user_marked_match_not_authenticated":"uploaded_match_unconfirmed") : "not_uploaded",platform_matching:"not_connected",audio_fingerprinting:"not_connected",independent_rights_clearance:"not_performed"},
+verification_breakdown:{footage_permission:footage,music_permission:music,licence_document:$("permissionEvidence").files.length?($("evidenceMatches").checked?"uploaded_user_marked_match_not_authenticated":"uploaded_match_unconfirmed"):"not_uploaded",platform_matching:"not_connected",audio_fingerprinting:"not_connected",independent_rights_clearance:"not_performed"},
 permission_evidence_attached:!!$("permissionEvidence").files.length,
 evidence_file_name:$("permissionEvidence").files[0]?.name||null,
 evidence_matches_content:$("evidenceMatches").checked,
-limitations:"This scanner lists potential risk areas based on the user questionnaire only. It does not identify exact copyrighted sources or perform audio/video fingerprint matching. No copyright-free result is issued."
+limitations:"This scanner evaluates questionnaire answers only. It does not scan video/audio fingerprints or query copyright-owner databases. It cannot certify a video as copyright-free."
 };
 $("riskLabel").className=points>=7?"bad":"warn";
 renderReport();
 $("downloadBtn").disabled=false;
+}catch(error){
+console.error("Scan failed:",error);
+$("fileInfo").textContent=lang==="my"?"စစ်ဆေးမှုအတွင်း အမှားဖြစ်နေသည်။ ဗီဒီယိုကို ပြန်ရွေးပြီး ထပ်စမ်းပါ။":"An error occurred during scanning. Reselect the video and try again.";
+}finally{
 $("scanBtn").disabled=false;
+}
 }
 
 $("scanBtn").onclick=scan;
