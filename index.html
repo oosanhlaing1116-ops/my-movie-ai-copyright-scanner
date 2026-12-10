@@ -38,14 +38,14 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <body>
 <header>
 <h1>🎬 MY MOVIE AI</h1>
-<p>COPYRIGHT SCANNER · Burmese + English</p>
+<p id="tagline">COPYRIGHT SCANNER</p>
 </header>
 <main>
 <div class="card">
 <h2 id="heading">Video Risk Scanner</h2>
 <p id="intro">Upload your Movie Recap video for a preliminary risk review.</p>
-<button onclick="toggleLang()">မြန်မာ / English</button>
-<label class="upload" for="videoFile">📁 Select Video / ဗီဒီယိုရွေးပါ</label>
+<button id="langBtn" onclick="toggleLang()">မြန်မာ</button>
+<label class="upload" id="uploadLabel" for="videoFile">📁 Select Video</label>
 <input id="videoFile" type="file" accept="video/*">
 <video id="video" controls hidden></video>
 <p id="fileInfo">No video selected.</p>
@@ -53,64 +53,64 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 </div>
 
 <div class="card">
-<h2>Content & Permission Check</h2>
-<label class="question">Upload permission / licence evidence (optional)
+<h2 id="permissionHeading">Content & Permission Check</h2>
+<label class="question"><span id="evidenceLabel">Upload permission / licence evidence (optional)</span>
 <input id="permissionEvidence" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" style="display:block;margin-top:8px;color:#dce5f5">
 </label>
-<label class="question"><input id="evidenceMatches" type="checkbox"> I checked that this evidence covers this exact video footage AND music.</label>
-<label class="question">Do you have permission to use the movie footage?
+<label class="question"><input id="evidenceMatches" type="checkbox"> <span id="evidenceMatchesLabel">I checked that this evidence covers this exact video footage AND music.</span></label>
+<label class="question"><span id="footageLabel">Do you have permission to use the movie footage?</span>
 <select id="footage">
-<option value="unknown">Not sure / မသေချာ</option>
-<option value="yes">Yes / ရှိသည်</option>
-<option value="no">No / မရှိ</option>
+<option value="unknown" data-en="Not sure" data-my="မသေချာ">Not sure</option>
+<option value="yes" data-en="Yes" data-my="ရှိသည်">Yes</option>
+<option value="no" data-en="No" data-my="မရှိ">No</option>
 </select></label>
 
-<label class="question">Do you have permission to use the music?
+<label class="question"><span id="musicLabel">Do you have permission to use the music?</span>
 <select id="music">
 <option value="unknown">Not sure / မသေချာ</option>
 <option value="yes">Yes / ရှိသည်</option>
 <option value="no">No / မရှိ</option>
 </select></label>
 
-<label class="question">Does your video contain original commentary or analysis?
+<label class="question"><span id="commentaryLabel">Does your video contain original commentary or analysis?</span>
 <select id="commentary">
-<option value="no">No / မပါ</option>
-<option value="yes">Yes / ပါသည်</option>
+<option value="no" data-en="No" data-my="မပါ">No</option>
+<option value="yes" data-en="Yes" data-my="ပါသည်">Yes</option>
 </select></label>
 
-<label class="question">Is the footage mostly reused movie scenes?
+<label class="question"><span id="reusedLabel">Is the footage mostly reused movie scenes?</span>
 <select id="reused">
-<option value="yes">Yes / ဟုတ်သည်</option>
-<option value="no">No / မဟုတ်ပါ</option>
+<option value="yes" data-en="Yes" data-my="ဟုတ်သည်">Yes</option>
+<option value="no" data-en="No" data-my="မဟုတ်ပါ">No</option>
 <option value="unknown">Not sure / မသေချာ</option>
 </select></label>
 </div>
 
 <div class="card">
-<h2>⚠️ COPYRIGHT RISK FOUND / မူပိုင်ခွင့်အန္တရာယ် စစ်ဆေးချက်</h2>
+<h2 id="riskHeading">⚠️ COPYRIGHT RISK FOUND</h2>
 <p id="riskLabel">Upload a video and scan to review possible copyright-risk areas.</p>
-<div id="hotspots"><small>Only potential risk areas will be listed here. No “copyright-free” result is shown.</small></div>
+<div id="hotspots"><small id="hotspotIntro">Only potential risk areas will be listed here. No “copyright-free” result is shown.</small></div>
 <p class="warn" id="scanLimitation">This version does not connect to copyright-owner reference databases or audio fingerprint services. It can flag risk based on your answers, but cannot identify an exact copyrighted source or confirm infringement.</p>
 <button id="downloadBtn" disabled>⬇ Download JSON Report</button>
 </div>
 
 <div class="card" id="platformChecks">
-<h2>🌐 Platform Copyright Matching</h2>
-<p>Choose where you plan to publish. Each platform uses its own rights-management system.</p>
+<h2 id="platformHeading">🌐 Platform Copyright Matching</h2>
+<p id="platformIntro">Choose where you plan to publish. Each platform uses its own rights-management system.</p>
 <label class="question"><input type="checkbox" class="platformTarget" value="YouTube" checked> YouTube</label>
 <label class="question"><input type="checkbox" class="platformTarget" value="Facebook" checked> Facebook</label>
 <label class="question"><input type="checkbox" class="platformTarget" value="TikTok" checked> TikTok</label>
-<div class="flag-item"><strong>Audio fingerprint database</strong><p>NOT CONNECTED — provider API credentials and a secure backend are not configured.</p></div>
-<div class="flag-item"><strong>Platform rights databases</strong><p>NOT CONNECTED — authorized access to platform rights-management systems is not configured.</p></div>
-<p class="warn">A visual comparison or music title lookup is not proof of copyright clearance. GitHub Pages cannot securely store private API keys or run a private backend.</p>
+<div class="flag-item"><strong id="audioDbTitle">Audio fingerprint database</strong><p id="audioDbText">NOT CONNECTED — provider API credentials and a secure backend are not configured.</p></div>
+<div class="flag-item"><strong id="rightsDbTitle">Platform rights databases</strong><p id="rightsDbText">NOT CONNECTED — authorized access to platform rights-management systems is not configured.</p></div>
+<p class="warn" id="platformWarning">A visual comparison or music title lookup is not proof of copyright clearance. GitHub Pages cannot securely store private API keys or run a private backend.</p>
 </div>
 
 <div class="card">
-<h3>⚠️ Important Notice</h3>
-<p>This scanner highlights only potential copyright-risk areas based on your answers. It does not connect to private rights databases or confirm infringement.</p>
+<h3 id="noticeHeading">⚠️ Important Notice</h3>
+<p id="noticeText">This scanner highlights only potential copyright-risk areas based on your answers. It does not connect to private rights databases or confirm infringement.</p>
 </div>
 </main>
-<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 1.1</footer>
+<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 1.2</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -118,20 +118,11 @@ let file=null, report=null, lang="en", videoObjectUrl=null;
 
 function buildHotspots(){
 if(!report)return [];
-const q=report.questionnaire;
-const items=[];
-if(q.footage_permission==="no"||q.footage_permission==="unknown"){
-items.push({category:"MOVIE FOOTAGE / ရုပ်ရှင်ဇာတ်ဝင်ခန်း",risk:q.footage_permission==="no"?"HIGH — permission unavailable":"CHECK — permission unknown",detail:"Review movie clips, scenes, trailers, and still images. Confirm permission from the relevant rights holder."});
-}
-if(q.music_permission==="no"||q.music_permission==="unknown"){
-items.push({category:"MUSIC & SOUNDTRACK / သီချင်းနှင့်နောက်ခံအသံ",risk:q.music_permission==="no"?"HIGH — permission unavailable":"CHECK — permission unknown",detail:"Review background music, songs, and soundtrack separately. Music rights may be separate from video-footage rights."});
-}
-if(q.mostly_reused_scenes==="yes"||q.mostly_reused_scenes==="unknown"){
-items.push({category:"REUSED MOVIE SCENES / ပြန်လည်အသုံးပြုထားသောဇာတ်ဝင်ခန်း",risk:q.mostly_reused_scenes==="yes"?"HIGH REVIEW PRIORITY":"CHECK — usage unclear",detail:"Review reused scenes and confirm a valid legal basis or permission. Short clips are not automatically exempt."});
-}
-if(q.original_commentary==="no"){
-items.push({category:"ORIGINAL COMMENTARY / ကိုယ်ပိုင်သုံးသပ်ချက်",risk:"REVIEW",detail:"The video has no original commentary declared. This alone does not prove infringement, but reused footage should be reviewed carefully."});
-}
+const q=report.questionnaire,my=lang==="my",items=[];
+if(q.footage_permission!=="yes")items.push({category:my?"ရုပ်ရှင်ဗီဒီယိုဇာတ်ဝင်ခန်း":"MOVIE FOOTAGE",risk:q.footage_permission==="no"?(my?"အန္တရာယ်မြင့် — ခွင့်ပြုချက်မရှိ":"HIGH — permission unavailable"):(my?"စစ်ဆေးရန် — ခွင့်ပြုချက်မသေချာ":"CHECK — permission unknown"),detail:my?"ရုပ်ရှင်အပိုင်းများကို အသုံးပြုရန် မူပိုင်ခွင့်ပိုင်ရှင်ထံမှ ခွင့်ပြုချက်ရှိကြောင်း စစ်ဆေးပါ။":"Review movie clips and confirm permission from the relevant rights holder."});
+if(q.music_permission!=="yes")items.push({category:my?"တေးဂီတနှင့် နောက်ခံအသံ":"MUSIC & SOUNDTRACK",risk:q.music_permission==="no"?(my?"အန္တရာယ်မြင့် — ခွင့်ပြုချက်မရှိ":"HIGH — permission unavailable"):(my?"စစ်ဆေးရန် — ခွင့်ပြုချက်မသေချာ":"CHECK — permission unknown"),detail:my?"နောက်ခံတေးဂီတနှင့် သီချင်းများအတွက် သီးခြားအသုံးပြုခွင့် ရှိ၊ မရှိ စစ်ဆေးပါ။":"Review background music and songs separately; music rights may be separate from footage rights."});
+if(q.mostly_reused_scenes!=="no")items.push({category:my?"ပြန်လည်အသုံးပြုထားသော ရုပ်ရှင်ဇာတ်ဝင်ခန်း":"REUSED MOVIE SCENES",risk:q.mostly_reused_scenes==="yes"?(my?"ဦးစားပေးစစ်ဆေးရန်":"HIGH REVIEW PRIORITY"):(my?"စစ်ဆေးရန် — မသေချာ":"CHECK — usage unclear"),detail:my?"ပြန်သုံးထားသော ဇာတ်ဝင်ခန်းများအတွက် တရားဝင်အသုံးပြုခွင့် သို့မဟုတ် ဥပဒေအရ အသုံးပြုနိုင်သည့် အခြေခံရှိကြောင်း စစ်ဆေးပါ။":"Confirm permission or a valid legal basis for reused scenes. Short clips are not automatically exempt."});
+if(q.original_commentary==="no")items.push({category:my?"ကိုယ်ပိုင်ရှင်းလင်းချက်နှင့် သုံးသပ်ချက်":"ORIGINAL COMMENTARY",risk:my?"ပြန်လည်စစ်ဆေးရန်":"REVIEW",detail:my?"ကိုယ်ပိုင်ရှင်းလင်းချက် သို့မဟုတ် သုံးသပ်ချက် မပါကြောင်း ဖြေထားသည်။ ၎င်းတစ်ချက်တည်းဖြင့် မူပိုင်ခွင့်ချိုးဖောက်မှုဟု မသတ်မှတ်နိုင်ပါ။":"No original commentary was declared. This alone does not prove infringement."});
 return items;
 }
 function renderHotspots(){
@@ -141,7 +132,7 @@ const items=buildHotspots();
 if(!items.length){
 const p=document.createElement("p");
 p.className="warn";
-p.textContent=lang==="my"?"သင့်အဖြေများအရ ပြန်စစ်ရန်လိုသည့် အပိုင်းကို မသတ်မှတ်နိုင်ပါ။ ဒါဟာ Copyright ကင်းရှင်းကြောင်း အတည်ပြုချက် မဟုတ်ပါ။":"No review area was identified from your answers. This is NOT copyright clearance.";
+p.textContent=lang==="my"?"သင့်အဖြေများအရ အန္တရာယ်ရှိနိုင်သည့်အချက် မတွေ့ပါ။ သို့သော် မူပိုင်ခွင့်ကင်းရှင်းကြောင်း အတည်ပြုချက် မဟုတ်ပါ။":"No risk area was identified from your answers. This is NOT copyright clearance.";
 root.appendChild(p);
 }else{
 items.forEach(item=>{
@@ -163,11 +154,37 @@ renderHotspots();
 }
 function toggleLang(){
 lang=lang==="en"?"my":"en";
-document.documentElement.lang=lang==="my"?"my":"en";
-$("heading").textContent=lang==="my"?"ဗီဒီယို မူပိုင်ခွင့်အန္တရာယ် စစ်ဆေးရန်":"Video Risk Scanner";
-$("intro").textContent=lang==="my"?"ဗီဒီယိုတင်ပြီး အန္တရာယ်ညွှန်ပြချက်များကို စစ်ဆေးပါ။":"Upload your Movie Recap video for a preliminary risk review.";
-$("scanBtn").textContent=lang==="my"?"ဗီဒီယို စစ်ဆေးမည်":"🔍 Scan Video";
-$("riskLabel").textContent=report?"":"Waiting for scan...";
+const my=lang==="my",set=(id,en,mm)=>{const e=$(id);if(e)e.textContent=my?mm:en;};
+document.documentElement.lang=lang;
+$("langBtn").textContent=my?"English":"မြန်မာ";
+set("tagline","COPYRIGHT SCANNER","မူပိုင်ခွင့် စစ်ဆေးရေး");
+set("heading","Video Risk Scanner","ဗီဒီယို မူပိုင်ခွင့်အန္တရာယ် စစ်ဆေးရန်");
+set("intro","Upload your video for a preliminary copyright-risk review.","မူပိုင်ခွင့်အန္တရာယ်ကို ကြိုတင်စစ်ဆေးရန် ဗီဒီယိုတင်ပါ။");
+set("uploadLabel","📁 Select Video","📁 ဗီဒီယိုရွေးချယ်ရန်");
+set("scanBtn","🔍 Scan Video","🔍 ဗီဒီယိုစစ်ဆေးရန်");
+set("permissionHeading","Content & Permission Check","အကြောင်းအရာနှင့် အသုံးပြုခွင့် စစ်ဆေးရန်");
+set("evidenceLabel","Upload permission / licence evidence (optional)","အသုံးပြုခွင့် / လိုင်စင်အထောက်အထား တင်ရန် (မဖြစ်မနေမဟုတ်ပါ)");
+set("evidenceMatchesLabel","I checked that this evidence covers this exact video footage AND music.","ဤအထောက်အထားသည် ယခုဗီဒီယိုနှင့် တေးဂီတနှစ်မျိုးလုံးအတွက် အကျုံးဝင်ကြောင်း စစ်ဆေးပြီးပါပြီ။");
+set("footageLabel","Do you have permission to use the movie footage?","ရုပ်ရှင်ဗီဒီယိုအပိုင်းများကို အသုံးပြုရန် ခွင့်ပြုချက်ရှိပါသလား။");
+set("musicLabel","Do you have permission to use the music?","တေးဂီတကို အသုံးပြုရန် ခွင့်ပြုချက်ရှိပါသလား။");
+set("commentaryLabel","Does your video contain original commentary or analysis?","ဗီဒီယိုတွင် ကိုယ်ပိုင်ရှင်းလင်းချက် သို့မဟုတ် သုံးသပ်ချက် ပါဝင်ပါသလား။");
+set("reusedLabel","Is the footage mostly reused movie scenes?","ဗီဒီယိုအများစုသည် ရုပ်ရှင်ဇာတ်ဝင်ခန်းများကို ပြန်လည်အသုံးပြုထားခြင်းလား။");
+set("riskHeading","⚠️ COPYRIGHT RISK FOUND","⚠️ မူပိုင်ခွင့်အန္တရာယ် တွေ့ရှိချက်");
+set("hotspotIntro","Only potential risk areas will be listed here. No “copyright-free” result is shown.","မူပိုင်ခွင့်အန္တရာယ်ရှိနိုင်သည့် အချက်များကိုသာ ဖော်ပြပါမည်။ မူပိုင်ခွင့်ကင်းရှင်းကြောင်း အတည်မပြုပါ။");
+set("scanLimitation","This scanner is not connected to copyright-owner databases or audio fingerprint services. It can flag risk based on your answers, but cannot identify an exact copyrighted source or confirm infringement.","ဤစနစ်သည် မူပိုင်ခွင့်ပိုင်ရှင်များ၏ ဒေတာဘေ့စ် သို့မဟုတ် အသံလက်ဗွေတိုက်စစ်စနစ်နှင့် ချိတ်ဆက်ထားခြင်းမရှိသေးပါ။ သင့်အဖြေများအပေါ် အခြေခံ၍ အန္တရာယ်ရှိနိုင်သည့်အချက်များကိုသာ ဖော်ပြနိုင်ပြီး မူပိုင်ခွင့်ချိုးဖောက်မှုကို အတည်မပြုနိုင်ပါ။");
+set("downloadBtn","⬇ Download JSON Report","⬇ JSON အစီရင်ခံစာ ဒေါင်းလုဒ်လုပ်ရန်");
+set("platformHeading","🌐 Platform Copyright Matching","🌐 ပလက်ဖောင်း မူပိုင်ခွင့်တိုက်စစ်ခြင်း");
+set("platformIntro","Choose where you plan to publish. Each platform uses its own rights-management system.","မည်သည့်ပလက်ဖောင်းတွင် တင်မည်ကို ရွေးပါ။ ပလက်ဖောင်းတစ်ခုစီတွင် ကိုယ်ပိုင်မူပိုင်ခွင့်စနစ်ရှိသည်။");
+set("audioDbTitle","Audio fingerprint database","အသံလက်ဗွေ ဒေတာဘေ့စ်");
+set("audioDbText","NOT CONNECTED — provider API credentials and a secure backend are not configured.","ချိတ်ဆက်မထားပါ — ဝန်ဆောင်မှုပေးသူ၏ API နှင့် လုံခြုံသော Backend ကို မတပ်ဆင်ရသေးပါ။");
+set("rightsDbTitle","Platform rights databases","ပလက်ဖောင်း မူပိုင်ခွင့်ဒေတာဘေ့စ်များ");
+set("rightsDbText","NOT CONNECTED — authorized access to platform rights-management systems is not configured.","ချိတ်ဆက်မထားပါ — ပလက်ဖောင်း၏ မူပိုင်ခွင့်စနစ်များသို့ တရားဝင်ဝင်ရောက်ခွင့် မတပ်ဆင်ရသေးပါ။");
+set("platformWarning","A visual comparison or music title lookup is not proof of copyright clearance. GitHub Pages cannot securely store private API keys or run a private backend.","ပုံရိပ်နှိုင်းယှဉ်မှု သို့မဟုတ် သီချင်းအမည်ရှာဖွေမှုသည် မူပိုင်ခွင့်ကင်းရှင်းကြောင်း သက်သေမဟုတ်ပါ။ GitHub Pages တွင် လျှို့ဝှက် API Key များကို လုံခြုံစွာသိမ်းဆည်း၍ ကိုယ်ပိုင် Backend မလည်ပတ်နိုင်ပါ။");
+set("noticeHeading","⚠️ Important Notice","⚠️ အရေးကြီးသတိပေးချက်");
+set("noticeText","This scanner highlights only potential copyright-risk areas based on your answers. It does not connect to private rights databases or confirm infringement.","ဤစနစ်သည် သင့်အဖြေများအပေါ် အခြေခံ၍ မူပိုင်ခွင့်အန္တရာယ်ရှိနိုင်သည့် အချက်များကိုသာ ဖော်ပြပါသည်။ သီးသန့်မူပိုင်ခွင့်ဒေတာဘေ့စ်များနှင့် ချိတ်ဆက်ထားခြင်းမရှိသလို ချိုးဖောက်မှုကိုလည်း အတည်မပြုနိုင်ပါ။");
+document.querySelectorAll("select option[data-en]").forEach(o=>o.textContent=o.getAttribute(my?"data-my":"data-en"));
+document.querySelectorAll("#platformChecks label").forEach((l,i)=>{l.lastChild.textContent=" "+(my?["ယူကျု","ဖေ့စ်ဘွတ်","တစ်တော့"][i]:["YouTube","Facebook","TikTok"][i]);});
+if(file&&!report)$("fileInfo").textContent=my?"ဗီဒီယိုရွေးထားသည် — "+file.name:"Video selected — "+file.name;
 if(report)renderReport();
 }
 
@@ -179,7 +196,7 @@ const video=$("video");
 $("scanBtn").disabled=true;
 $("downloadBtn").disabled=true;
 report=null;
-$("fileInfo").textContent="Loading video metadata...";
+$("fileInfo").textContent=lang==="my"?"ဗီဒီယိုအချက်အလက် ဖတ်နေသည်...":"Loading video metadata...";
 $("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB";
 video.pause();
 if(videoObjectUrl){
@@ -191,11 +208,11 @@ video.onloadedmetadata=()=>{
     $("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB · Ready to scan";
     $("scanBtn").disabled=false;
   }else{
-    $("fileInfo").textContent="Unable to read video duration. Try an H.264 MP4.";
+    $("fileInfo").textContent=lang==="my"?"ဗီဒီယိုကြာချိန်ကို မဖတ်နိုင်ပါ။ H.264 MP4 ကို စမ်းကြည့်ပါ။":"Unable to read video duration. Try an H.264 MP4.";
   }
 };
 video.onerror=()=>{
-  $("fileInfo").textContent="This video could not be decoded. Try an MP4 with H.264 video and AAC audio.";
+  $("fileInfo").textContent=lang==="my"?"ဤဗီဒီယိုကို ဖွင့်မဖတ်နိုင်ပါ။ H.264 နှင့် AAC ပါသော MP4 ကို စမ်းကြည့်ပါ။":"This video could not be decoded. Try an MP4 with H.264 video and AAC audio.";
   $("scanBtn").disabled=true;
 };
 video.preload="auto";
@@ -257,6 +274,7 @@ $("scanBtn").disabled=false;
 }
 
 $("scanBtn").onclick=scan;
+toggleLang();
 $("downloadBtn").onclick=()=>{
 if(!report)return;
 const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
