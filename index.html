@@ -97,6 +97,11 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <div id="clearanceStatus" class="pending">Copyright status: NOT VERIFIED / မူပိုင်ခွင့်အခြေအနေ အတည်မပြုရသေးပါ။</div>
 <div id="copyrightScore" style="font-size:42px;font-weight:800;margin:12px 0">—%</div>
 <div id="useDecision" class="pending" style="padding:12px;border-radius:10px">Permission not verified — do not use yet.</div>
+<div id="verificationBreakdown" class="flag-item" aria-live="polite">
+<h3>🔎 Exact verification breakdown / အသေးစိတ်စစ်ဆေးချက်</h3>
+<div id="verificationRows"></div>
+<p class="warn">The percentage is an evidence-readiness score, NOT the probability that content is copyright-free. “Not found” does not mean “copyright-free”. A 100% result is reserved for independent verification of rights for both footage and music; this browser-only scanner cannot perform that verification.</p>
+</div>
 <div id="results">Your report will appear here.</div>
 <h3 id="segmentsTitle">Flagged timestamps / တွေ့ရှိသည့်အချိန်များ</h3>
 <div id="segments"><small>No flagged timestamps yet.</small></div>
@@ -119,7 +124,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <p>This scanner checks selected visual indicators only. It does not connect to Facebook Rights Manager or any private copyright database. It cannot confirm whether a video is copyright-free or guaranteed safe.</p>
 </div>
 </main>
-<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.3</footer>
+<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.4</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -184,6 +189,32 @@ video.scrollIntoView({behavior:"smooth",block:"center"});
 card.append(title,thumbs,detail,jump);box.appendChild(card);
 });
 }
+function renderVerificationBreakdown(){
+if(!report)return;
+const q=report.questionnaire;
+const footage=q.footage_permission;
+const music=q.music_permission;
+const evidence=!!report.permission_evidence_attached;
+const matches=!!report.evidence_matches_content;
+const state=(value)=>value==="no"?"NOT PERMITTED — BLOCK USE":value==="yes"?"SELF-DECLARED YES — NOT INDEPENDENTLY VERIFIED":"UNKNOWN — CHECK REQUIRED";
+const evidenceState=!evidence?"NO LICENCE FILE UPLOADED":matches?"FILE UPLOADED; USER MARKED IT AS MATCHING — NOT AUTHENTICATED":"FILE UPLOADED — CONTENT MATCH NOT CONFIRMED";
+const rows=[
+["Movie footage permission",state(footage)],
+["Music permission",state(music)],
+["Licence / permission document",evidenceState],
+["Document authenticity","NOT VERIFIED — manual / rights-holder confirmation required"],
+["YouTube / Facebook / TikTok matching","NOT CONNECTED — no authorized platform database access"],
+["Audio fingerprint matching","NOT CONNECTED — no fingerprint provider/backend"],
+["Independent rights clearance","NOT PERFORMED — 100% cannot be awarded"]
+];
+const root=$("verificationRows");root.textContent="";
+rows.forEach(([name,value])=>{
+const row=document.createElement("div");row.className="flag-item";
+const heading=document.createElement("strong");heading.textContent=name;
+const detail=document.createElement("p");detail.textContent=value;
+row.append(heading,detail);root.appendChild(row);
+});
+}
 function renderReport(){
 if(!report)return;
 const level=report.risk_level;
@@ -215,6 +246,7 @@ $("riskLabel").textContent=lang==="my"
 $("results").textContent=report.findings.length
 ?report.findings.map((x,i)=>(i+1)+". "+translatedReason(x)).join("\\n")
 :(lang==="my"?"မေးခွန်းများအရ အန္တရာယ်ညွှန်ပြချက် မတွေ့ပါ။ သို့သော် မူပိုင်ခွင့်အခြေအနေကို အတည်မပြုနိုင်ပါ။":"No questionnaire risk indicators were selected. Copyright status is still unverified.");
+renderVerificationBreakdown();
 renderSegments();
 }
 function toggleLang(){
@@ -355,7 +387,7 @@ if(repeated.length){reasons.push("Similar sampled frames detected. This is not a
 let level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"0.3",
+version:"0.4",
 platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
 audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
 platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
@@ -370,6 +402,7 @@ questionnaire:{footage_permission:footage,music_permission:music,original_commen
 risk_level:level,
 risk_score:points,
 findings:reasons,
+verification_breakdown:{footage_permission:footage,music_permission:music,licence_document:evidence? ( $("evidenceMatches").checked ? "uploaded_user_marked_match_not_authenticated":"uploaded_match_unconfirmed") : "not_uploaded",platform_matching:"not_connected",audio_fingerprinting:"not_connected",independent_rights_clearance:"not_performed"},
 permission_evidence_attached:!!$("permissionEvidence").files.length,
 evidence_file_name:$("permissionEvidence").files[0]?.name||null,
 evidence_matches_content:$("evidenceMatches").checked,
