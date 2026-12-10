@@ -116,21 +116,6 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 const $=id=>document.getElementById(id);
 let file=null, report=null, lang="en", videoObjectUrl=null;
 
-function translatedReason(reason){
-if(lang!=="my")return reason;
-const map={
-"No footage permission confirmed.":"ရုပ်ရှင်ဗီဒီယိုဖိုင် အသုံးပြုခွင့် မရှိကြောင်း ဖြေထားသည်။",
-"Footage permission is unknown.":"ရုပ်ရှင်ဗီဒီယိုဖိုင် အသုံးပြုခွင့် ရှိ၊ မရှိ မသေချာပါ။",
-"No music permission confirmed.":"တေးဂီတ အသုံးပြုခွင့် မရှိကြောင်း ဖြေထားသည်။",
-"Music permission is unknown.":"တေးဂီတ အသုံးပြုခွင့် ရှိ၊ မရှိ မသေချာပါ။",
-"No original commentary declared.":"မူရင်းရှင်းလင်းချက် သို့မဟုတ် သုံးသပ်ချက် မပါကြောင်း ဖြေထားသည်။",
-"Mostly reused movie scenes declared.":"အများစုမှာ မူရင်းရုပ်ရှင်ဇာတ်ဝင်ခန်းများကို ပြန်လည်အသုံးပြုထားကြောင်း ဖြေထားသည်။",
-"Reused footage status is unknown.":"ပြန်လည်အသုံးပြုထားသော ဗီဒီယိုအခြေအနေ မသေချာပါ။",
-"Dark frames detected. This is a visual quality flag, not proof of copyright infringement.":"အလင်းနည်းသော Frame များ တွေ့ရှိသည်။ ၎င်းသည် ရုပ်ပုံအရည်အသွေးဆိုင်ရာ သတိပေးချက်သာဖြစ်ပြီး မူပိုင်ခွင့်ချိုးဖောက်မှု သက်သေမဟုတ်ပါ။",
-"Similar sampled frames detected. This is not a copyright match.":"ဆင်တူသော Frame များ တွေ့ရှိသည်။ ၎င်းသည် မူပိုင်ခွင့်တိုက်စစ်မှု မဟုတ်ပါ။"
-};
-return map[reason]||reason;
-}
 function buildHotspots(){
 if(!report)return [];
 const q=report.questionnaire;
