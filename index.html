@@ -94,13 +94,15 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <div>Repeated flags<br><strong id="repeatCount">0</strong></div>
 </div>
 <p id="riskLabel">Waiting for scan...</p>
-<div id="clearanceStatus" class="pending">Copyright status: NOT VERIFIED / မူပိုင်ခွင့်အခြေအနေ အတည်မပြုရသေးပါ။</div>
-<div id="copyrightScore" style="font-size:42px;font-weight:800;margin:12px 0">—%</div>
-<div id="useDecision" class="pending" style="padding:12px;border-radius:10px">Permission not verified — do not use yet.</div>
+<h3>FINAL DECISION / နောက်ဆုံးဆုံးဖြတ်ချက်</h3>
+<div id="clearanceStatus" class="pending" role="status" aria-live="polite">UNVERIFIED — Copyright clearance has not been independently verified.</div>
+<p><strong>Evidence readiness score / အထောက်အထားပြည့်စုံမှု ရမှတ်</strong></p>
+<div id="copyrightScore" style="font-size:36px;font-weight:800;margin:8px 0">—%</div>
+<div id="useDecision" hidden></div>
 <div id="verificationBreakdown" class="flag-item" aria-live="polite">
 <h3>🔎 Exact verification breakdown / အသေးစိတ်စစ်ဆေးချက်</h3>
 <div id="verificationRows"></div>
-<p class="warn">The percentage is an evidence-readiness score, NOT the probability that content is copyright-free. “Not found” does not mean “copyright-free”. A 100% result is reserved for independent verification of rights for both footage and music; this browser-only scanner cannot perform that verification.</p>
+<p class="warn">The percentage is an evidence-readiness score, NOT the probability that content is copyright-free. “Not found” does not mean “copyright-free”. This browser-only scanner cannot independently verify rights, so the final decision remains UNVERIFIED unless permission is explicitly unavailable, in which case it says NOT CLEARED.</p>
 </div>
 <div id="results">Your report will appear here.</div>
 <h3 id="segmentsTitle">Flagged timestamps / တွေ့ရှိသည့်အချိန်များ</h3>
@@ -124,7 +126,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <p>This scanner checks selected visual indicators only. It does not connect to Facebook Rights Manager or any private copyright database. It cannot confirm whether a video is copyright-free or guaranteed safe.</p>
 </div>
 </main>
-<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.5</footer>
+<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.6</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -222,30 +224,36 @@ const footage=report.questionnaire.footage_permission;
 const music=report.questionnaire.music_permission;
 const evidence=!!report.permission_evidence_attached;
 const evidenceMatches=!!report.evidence_matches_content;
-let score=80, decision="Copyright-free potential: permission is not fully verified. Do not treat this score as legal clearance.", decisionMy="မူပိုင်ခွင့်ကင်းလွတ်နိုင်ခြေ ရမှတ် 80% — ခွင့်ပြုချက်ကို အပြည့်အဝ အတည်မပြုရသေးပါ။ ဤရမှတ်သည် ဥပဒေအရ ကင်းရှင်းကြောင်း အာမခံချက်မဟုတ်ပါ။";
-let blocked=footage==="no"||music==="no";
-if(blocked){score=0;decision="BLOCKED — permission denied / confirmed unavailable. Do not use this video.";decisionMy="တားမြစ်ထားသည် — အသုံးပြုခွင့်မရှိပါ။ ဤဗီဒီယိုကို မသုံးပါနှင့်။";}
-else if(footage==="unknown"||music==="unknown"){score=80;decision="Copyright-free potential: permission remains unknown. Verify before publishing.";decisionMy="မူပိုင်ခွင့်ကင်းလွတ်နိုင်ခြေ ရမှတ် 80% — ခွင့်ပြုချက် မသေချာသေးပါ။ မတင်မီ အတည်ပြုပါ။";}
-else if(evidenceMatches&&evidence){score=99;decision="Copyright-free potential: supporting evidence is attached and marked as matching, but it has not been authenticated.";decisionMy="မူပိုင်ခွင့်ကင်းလွတ်နိုင်ခြေ ရမှတ် 99% — အထောက်အထားတင်ထားပြီး ကိုက်ညီကြောင်း အမှတ်အသားပြုထားသော်လည်း စစ်မှန်မှုကို သီးခြားအတည်မပြုရသေးပါ။";}
-else if(evidence){score=98;decision="Copyright-free potential: a licence file is attached, but its coverage and validity are not verified.";decisionMy="မူပိုင်ခွင့်ကင်းလွတ်နိုင်ခြေ ရမှတ် 98% — လိုင်စင်ဖိုင်တင်ထားသော်လည်း အကျုံးဝင်မှုနှင့် တရားဝင်မှုကို အတည်မပြုရသေးပါ။";}
-else{score=90;decision="Copyright-free potential: permission is self-declared only and has not been independently verified.";decisionMy="မူပိုင်ခွင့်ကင်းလွတ်နိုင်ခြေ ရမှတ် 90% — ကိုယ်တိုင်ခွင့်ပြုချက်ရှိကြောင်း ဖြေထားခြင်းသာဖြစ်ပြီး သီးခြားအတည်မပြုရသေးပါ။";}
-const status=$("clearanceStatus");
-status.className=blocked?"pending":"pending";
-status.textContent=blocked
-?(lang==="my"?"0% — မူပိုင်ခွင့်ခွင့်ပြုချက် မရှိပါ။ အသုံးမပြုရ။":"0% — Permission unavailable. Do not use.")
-:(score===100?(lang==="my"?"100% — မူပိုင်ခွင့်ကင်းရှင်းကြောင်း သီးခြားအတည်ပြုပြီး။":"100% — Copyright clearance independently verified."):(score>=70?(lang==="my"?("မူပိုင်ခွင့်ကင်းလွတ်နိုင်ခြေ "+score+"% — အတည်ပြုချက် မပြည့်စုံသေးပါ။"):"Copyright-free potential: "+score+"% — verification is incomplete."):(lang==="my"?"မူပိုင်ခွင့်အန္တရာယ်ရှိနိုင်သည် — ထပ်မံစစ်ဆေးပါ။":"Copyright risk indicated — further checks required.")));
-$("copyrightScore").textContent=score+"%";
-$("copyrightScore").style.color=score===0?"#ff8585":score>=98?"#ffcf75":"#ffcf75";
-const decisionBox=$("useDecision");
-decisionBox.className="pending";
-decisionBox.textContent=lang==="my"?decisionMy:decision;
+const blocked=footage==="no"||music==="no";
+let score=80;
+if(blocked)score=0;
+else if(footage==="unknown"||music==="unknown")score=80;
+else if(evidenceMatches&&evidence)score=99;
+else if(evidence)score=98;
+else score=90;
 
+// One final decision only. This browser scanner has no independent rights-database
+// or licence-authentication connection, so it must never claim "Copyright Clear".
+const status=$("clearanceStatus");
+status.className="pending";
+if(blocked){
+  status.textContent=lang==="my"
+    ?"နောက်ဆုံးဆုံးဖြတ်ချက် — မူပိုင်ခွင့်ခွင့်ပြုချက် မရှိပါ။ ဤဗီဒီယိုကို အသုံးမပြုပါနှင့်။"
+    :"FINAL DECISION — NOT CLEARED. Permission is unavailable; do not use this video.";
+}else{
+  status.textContent=lang==="my"
+    ?"နောက်ဆုံးဆုံးဖြတ်ချက် — အတည်မပြုနိုင်သေးပါ။ မူပိုင်ခွင့်ကင်းရှင်းကြောင်း သီးခြားအတည်ပြုချက်မရမချင်း မထုတ်ဝေပါနှင့်။"
+    :"FINAL DECISION — UNVERIFIED. Do not publish until footage and music rights are independently verified.";
+}
+$("copyrightScore").textContent=score+"%";
+$("copyrightScore").style.color=blocked?"#ff8585":"#ffcf75";
+$("useDecision").textContent="";
 $("riskLabel").textContent=lang==="my"
-?"အန္တရာယ်သုံးသပ်ချက်: "+(level==="HIGH"?"မြင့်":level==="MEDIUM"?"အလယ်အလတ်":"ပြန်လည်စစ်ဆေးရန်လို")+" · "+report.risk_score+" မှတ်"
-:"Risk assessment: "+level+" · "+report.risk_score+" points";
+?"အန္တရာယ်ညွှန်ပြချက်: "+(level==="HIGH"?"မြင့်":level==="MEDIUM"?"အလယ်အလတ်":"ပြန်လည်စစ်ဆေးရန်လို")+" · "+report.risk_score+" မှတ်"
+:"Risk indicators: "+level+" · "+report.risk_score+" points";
 $("results").textContent=report.findings.length
 ?report.findings.map((x,i)=>(i+1)+". "+translatedReason(x)).join("\\n")
-:(lang==="my"?"မေးခွန်းများအရ အန္တရာယ်ညွှန်ပြချက် မတွေ့ပါ။ သို့သော် မူပိုင်ခွင့်အခြေအနေကို အတည်မပြုနိုင်ပါ။":"No questionnaire risk indicators were selected. Copyright status is still unverified.");
+:(lang==="my"?"Visual စစ်ဆေးမှုတွင် သတိပေးချက်မတွေ့ပါ။ သို့သော် Copyright ကင်းရှင်းကြောင်း မဆိုလိုပါ။":"No visual warning indicators found. This does not mean the content is copyright-free.");
 renderVerificationBreakdown();
 renderSegments();
 }
@@ -387,7 +395,7 @@ if(repeated.length){reasons.push("Similar sampled frames detected. This is not a
 let level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"0.5",
+version:"0.6",
 platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
 audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
 platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
@@ -406,7 +414,7 @@ verification_breakdown:{footage_permission:footage,music_permission:music,licenc
 permission_evidence_attached:!!$("permissionEvidence").files.length,
 evidence_file_name:$("permissionEvidence").files[0]?.name||null,
 evidence_matches_content:$("evidenceMatches").checked,
-limitations:"No Facebook Rights Manager access. No copyright reference database matching. Permission evidence is not independently authenticated. 98%/99% describe evidence completeness only, not copyright-free probability. 100% requires independent rights-holder/licence verification."
+limitations:"No Facebook Rights Manager access. No copyright reference database matching. Permission evidence is not independently authenticated. 90%/98%/99% are evidence-readiness scores only, not copyright-free probability. This version never declares copyright clearance because independent rights-holder/licence verification and platform database matching are not connected."
 };
 $("frameCount").textContent=frames.length;
 $("darkCount").textContent=dark.length;
