@@ -87,30 +87,12 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 </div>
 
 <div class="card">
-<h2>📊 Scan Results / စစ်ဆေးချက်</h2>
-<div class="stat">
-<div>Frames<br><strong id="frameCount">0</strong></div>
-<div>Dark flags<br><strong id="darkCount">0</strong></div>
-<div>Repeated flags<br><strong id="repeatCount">0</strong></div>
-</div>
-<p id="riskLabel">Waiting for scan...</p>
-<h3>FINAL DECISION / နောက်ဆုံးဆုံးဖြတ်ချက်</h3>
-<div id="clearanceStatus" class="pending" role="status" aria-live="polite">UNVERIFIED — Copyright clearance has not been independently verified.</div>
-<p><strong>Evidence readiness score / အထောက်အထားပြည့်စုံမှု ရမှတ်</strong></p>
-<div id="copyrightScore" style="font-size:36px;font-weight:800;margin:8px 0">—%</div>
-<div id="useDecision" hidden></div>
-<div id="verificationBreakdown" class="flag-item" aria-live="polite">
-<h3>🔎 Exact verification breakdown / အသေးစိတ်စစ်ဆေးချက်</h3>
-<div id="verificationRows"></div>
-<p class="warn">The percentage is an evidence-readiness score, NOT the probability that content is copyright-free. “Not found” does not mean “copyright-free”. This browser-only scanner cannot independently verify rights, so the final decision remains UNVERIFIED unless permission is explicitly unavailable, in which case it says NOT CLEARED.</p>
-</div>
-<div id="results">Your report will appear here.</div>
-<h3 id="segmentsTitle">Flagged timestamps / တွေ့ရှိသည့်အချိန်များ</h3>
-<div id="segments"><small>No flagged timestamps yet.</small></div>
-<h3 id="hotspotsTitle">⚠️ Potential Copyright Hotspots / မူပိုင်ခွင့်အန္တရာယ်ရှိနိုင်သည့်နေရာများ</h3>
-<div id="hotspots"><small>Scan a video to see review points.</small></div>
+<h2>⚠️ COPYRIGHT RISK FOUND / မူပိုင်ခွင့်အန္တရာယ် စစ်ဆေးချက်</h2>
+<p id="riskLabel">Upload a video and scan to review possible copyright-risk areas.</p>
+<div id="hotspots"><small>Only potential risk areas will be listed here. No “copyright-free” result is shown.</small></div>
+<p class="warn" id="scanLimitation">This version does not connect to copyright-owner reference databases or audio fingerprint services. It can flag risk based on your answers, but cannot identify an exact copyrighted source or confirm infringement.</p>
 <button id="downloadBtn" disabled>⬇ Download JSON Report</button>
-</div>
+</div>>
 
 <div class="card" id="platformChecks">
 <h2>🌐 Platform Copyright Matching</h2>
@@ -128,7 +110,7 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <p>This scanner checks selected visual indicators only. It does not connect to Facebook Rights Manager or any private copyright database. It cannot confirm whether a video is copyright-free or guaranteed safe.</p>
 </div>
 </main>
-<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.7</footer>
+<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.8</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -197,94 +179,44 @@ function buildHotspots(){
 if(!report)return [];
 const q=report.questionnaire;
 const items=[];
-if(q.footage_permission!=="yes")items.push({category:"MOVIE FOOTAGE / ရုပ်ရှင်ဗီဒီယို",risk:q.footage_permission==="no"?"HIGH — permission reported unavailable":"REVIEW — permission not confirmed",detail:"Review every movie clip, scene, trailer, and still image. Confirm the licence covers the exact footage, edits, territory, and intended platform.",times:[]});
-if(q.music_permission!=="yes")items.push({category:"MUSIC & AUDIO / သီချင်းနှင့်အသံ",risk:q.music_permission==="no"?"HIGH — permission reported unavailable":"REVIEW — music rights not confirmed",detail:"Check background music, songs, soundtrack, and embedded audio separately. A video licence may not include music rights.",times:[]});
-if(q.original_commentary!=="yes")items.push({category:"COMMENTARY / ကိုယ်ပိုင်သုံးသပ်ချက်",risk:"REVIEW",detail:"Check whether the video adds substantial original criticism, explanation, or analysis. Commentary alone does not automatically make reused footage lawful.",times:[]});
-if(q.mostly_reused_scenes!=="no")items.push({category:"REUSED MOVIE SCENES / ပြန်သုံးထားသောဇာတ်ဝင်ခန်း",risk:q.mostly_reused_scenes==="yes"?"HIGH REVIEW PRIORITY":"REVIEW",detail:"Inspect each reused scene and reduce unnecessary use. Short clips are not automatically exempt from copyright.",times:[]});
-(report.similar_frame_pairs||[]).forEach(p=>items.push({category:"REPEATED / SIMILAR VISUALS",risk:"VISUAL REVIEW ONLY — NOT A COPYRIGHT MATCH",detail:"Similar sampled frames found. Compare this section with your source and licence records; visual similarity does not identify the rights owner.",times:[p.time1,p.time2]}));
-(report.flagged_frames||[]).forEach(f=>items.push({category:"DARK FRAME / အလင်းနည်းသော Frame",risk:"QUALITY FLAG ONLY — NOT A COPYRIGHT MATCH",detail:"A dark frame was detected. This is a visual-quality indicator, not evidence of infringement.",times:[f.time]}));
+if(q.footage_permission==="no"||q.footage_permission==="unknown"){
+items.push({category:"MOVIE FOOTAGE / ရုပ်ရှင်ဇာတ်ဝင်ခန်း",risk:q.footage_permission==="no"?"HIGH — permission unavailable":"CHECK — permission unknown",detail:"Review movie clips, scenes, trailers, and still images. Confirm permission from the relevant rights holder."});
+}
+if(q.music_permission==="no"||q.music_permission==="unknown"){
+items.push({category:"MUSIC & SOUNDTRACK / သီချင်းနှင့်နောက်ခံအသံ",risk:q.music_permission==="no"?"HIGH — permission unavailable":"CHECK — permission unknown",detail:"Review background music, songs, and soundtrack separately. Music rights may be separate from video-footage rights."});
+}
+if(q.mostly_reused_scenes==="yes"||q.mostly_reused_scenes==="unknown"){
+items.push({category:"REUSED MOVIE SCENES / ပြန်လည်အသုံးပြုထားသောဇာတ်ဝင်ခန်း",risk:q.mostly_reused_scenes==="yes"?"HIGH REVIEW PRIORITY":"CHECK — usage unclear",detail:"Review reused scenes and confirm a valid legal basis or permission. Short clips are not automatically exempt."});
+}
+if(q.original_commentary==="no"){
+items.push({category:"ORIGINAL COMMENTARY / ကိုယ်ပိုင်သုံးသပ်ချက်",risk:"REVIEW",detail:"The video has no original commentary declared. This alone does not prove infringement, but reused footage should be reviewed carefully."});
+}
 return items;
 }
 function renderHotspots(){
 const root=$("hotspots");if(!root||!report)return;
 root.textContent="";
 const items=buildHotspots();
-if(!items.length){const p=document.createElement("p");p.textContent=lang==="my"?"ဖြေဆိုထားသည့်အချက်များအရ ပြန်လည်စစ်ဆေးရန် အထူးနေရာ မတွေ့ပါ။ သို့သော် Copyright ကင်းရှင်းကြောင်း အတည်ပြုခြင်း မဟုတ်ပါ။":"No specific review points were flagged by the answers or visual scan. This is not copyright clearance.";root.appendChild(p);return;}
+if(!items.length){
+const p=document.createElement("p");
+p.className="warn";
+p.textContent=lang==="my"?"သင့်အဖြေများအရ အန္တရာယ်ရှိနိုင်သည့်အပိုင်းကို မဖော်ထုတ်နိုင်ပါ။ ဒါဟာ Copyright ကင်းရှင်းကြောင်း အတည်ပြုချက် မဟုတ်ပါ။":"No potential risk area was identified from your answers. This is NOT a copyright-clearance result.";
+root.appendChild(p);return;
+}
 items.forEach(item=>{
 const card=document.createElement("div");card.className="flag-item";
 const title=document.createElement("strong");title.textContent=item.category;
 const risk=document.createElement("p");risk.className=item.risk.startsWith("HIGH")?"bad":"warn";risk.textContent=item.risk;
 const detail=document.createElement("p");detail.textContent=item.detail;
-card.append(title,risk,detail);
-if(item.times.length){const t=document.createElement("p");t.textContent=(lang==="my"?"တွေ့ရှိသည့်အချိန်: ":"Flagged time(s): ")+item.times.map(x=>x.toFixed(2)+"s").join(", ");card.appendChild(t);}
-root.appendChild(card);
-});
-}
-function renderVerificationBreakdown(){
-if(!report)return;
-const q=report.questionnaire;
-const footage=q.footage_permission;
-const music=q.music_permission;
-const evidence=!!report.permission_evidence_attached;
-const matches=!!report.evidence_matches_content;
-const state=(value)=>value==="no"?"NOT PERMITTED — BLOCK USE":value==="yes"?"SELF-DECLARED YES — NOT INDEPENDENTLY VERIFIED":"UNKNOWN — CHECK REQUIRED";
-const evidenceState=!evidence?"NO LICENCE FILE UPLOADED":matches?"FILE UPLOADED; USER MARKED IT AS MATCHING — NOT AUTHENTICATED":"FILE UPLOADED — CONTENT MATCH NOT CONFIRMED";
-const rows=[
-["Movie footage permission",state(footage)],
-["Music permission",state(music)],
-["Licence / permission document",evidenceState],
-["Document authenticity","NOT VERIFIED — manual / rights-holder confirmation required"],
-["YouTube / Facebook / TikTok matching","NOT CONNECTED — no authorized platform database access"],
-["Audio fingerprint matching","NOT CONNECTED — no fingerprint provider/backend"],
-["Independent rights clearance","NOT PERFORMED — 100% cannot be awarded"]
-];
-const root=$("verificationRows");root.textContent="";
-rows.forEach(([name,value])=>{
-const row=document.createElement("div");row.className="flag-item";
-const heading=document.createElement("strong");heading.textContent=name;
-const detail=document.createElement("p");detail.textContent=value;
-row.append(heading,detail);root.appendChild(row);
+card.append(title,risk,detail);root.appendChild(card);
 });
 }
 function renderReport(){
 if(!report)return;
 const level=report.risk_level;
-const footage=report.questionnaire.footage_permission;
-const music=report.questionnaire.music_permission;
-const evidence=!!report.permission_evidence_attached;
-const evidenceMatches=!!report.evidence_matches_content;
-const blocked=footage==="no"||music==="no";
-let score=80;
-if(blocked)score=0;
-else if(footage==="unknown"||music==="unknown")score=80;
-else if(evidenceMatches&&evidence)score=99;
-else if(evidence)score=98;
-else score=90;
-
-// One final decision only. This browser scanner has no independent rights-database
-// or licence-authentication connection, so it must never claim "Copyright Clear".
-const status=$("clearanceStatus");
-status.className="pending";
-if(blocked){
-  status.textContent=lang==="my"
-    ?"နောက်ဆုံးဆုံးဖြတ်ချက် — မူပိုင်ခွင့်ခွင့်ပြုချက် မရှိပါ။ ဤဗီဒီယိုကို အသုံးမပြုပါနှင့်။"
-    :"FINAL DECISION — NOT CLEARED. Permission is unavailable; do not use this video.";
-}else{
-  status.textContent=lang==="my"
-    ?"နောက်ဆုံးဆုံးဖြတ်ချက် — အတည်မပြုနိုင်သေးပါ။ မူပိုင်ခွင့်ကင်းရှင်းကြောင်း သီးခြားအတည်ပြုချက်မရမချင်း မထုတ်ဝေပါနှင့်။"
-    :"FINAL DECISION — UNVERIFIED. Do not publish until footage and music rights are independently verified.";
-}
-$("copyrightScore").textContent=score+"%";
-$("copyrightScore").style.color=blocked?"#ff8585":"#ffcf75";
-$("useDecision").textContent="";
 $("riskLabel").textContent=lang==="my"
-?"အန္တရာယ်ညွှန်ပြချက်: "+(level==="HIGH"?"မြင့်":level==="MEDIUM"?"အလယ်အလတ်":"ပြန်လည်စစ်ဆေးရန်လို")+" · "+report.risk_score+" မှတ်"
-:"Risk indicators: "+level+" · "+report.risk_score+" points";
-$("results").textContent=report.findings.length
-?report.findings.map((x,i)=>(i+1)+". "+translatedReason(x)).join("\\n")
-:(lang==="my"?"Visual စစ်ဆေးမှုတွင် သတိပေးချက်မတွေ့ပါ။ သို့သော် Copyright ကင်းရှင်းကြောင်း မဆိုလိုပါ။":"No visual warning indicators found. This does not mean the content is copyright-free.");
-renderVerificationBreakdown();
-renderSegments();
+?"စစ်ဆေးမှုအဆင့်: "+(level==="HIGH"?"မြင့်":level==="MEDIUM"?"အလယ်အလတ်":"ပြန်လည်စစ်ဆေးရန်လို")
+:"Review level: "+level;
 renderHotspots();
 }
 function toggleLang(){
@@ -420,12 +352,11 @@ if(music==="unknown"){points+=2;reasons.push("Music permission is unknown.");}
 if(commentary==="no"){points+=2;reasons.push("No original commentary declared.");}
 if(reused==="yes"){points+=2;reasons.push("Mostly reused movie scenes declared.");}
 if(reused==="unknown"){points+=1;reasons.push("Reused footage status is unknown.");}
-if(dark.length){reasons.push("Dark frames detected. This is a visual quality flag, not proof of copyright infringement.");}
-if(repeated.length){reasons.push("Similar sampled frames detected. This is not a copyright match.");}
+
 let level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"0.7",
+version:"0.8",
 platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
 audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
 platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
@@ -444,7 +375,7 @@ verification_breakdown:{footage_permission:footage,music_permission:music,licenc
 permission_evidence_attached:!!$("permissionEvidence").files.length,
 evidence_file_name:$("permissionEvidence").files[0]?.name||null,
 evidence_matches_content:$("evidenceMatches").checked,
-limitations:"No Facebook Rights Manager access. No copyright reference database matching. Permission evidence is not independently authenticated. 90%/98%/99% are evidence-readiness scores only, not copyright-free probability. This version never declares copyright clearance because independent rights-holder/licence verification and platform database matching are not connected."
+limitations:"This scanner lists potential risk areas based on the user questionnaire only. It does not identify exact copyrighted sources or perform audio/video fingerprint matching. Dark frames and similar sampled frames are not copyright matches. No copyright-free result is issued."
 };
 $("frameCount").textContent=frames.length;
 $("darkCount").textContent=dark.length;
