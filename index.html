@@ -103,12 +103,23 @@ footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 <button id="downloadBtn" disabled>⬇ Download JSON Report</button>
 </div>
 
+<div class="card" id="platformChecks">
+<h2>🌐 Platform Copyright Matching</h2>
+<p>Choose where you plan to publish. Each platform uses its own rights-management system.</p>
+<label class="question"><input type="checkbox" class="platformTarget" value="YouTube" checked> YouTube</label>
+<label class="question"><input type="checkbox" class="platformTarget" value="Facebook" checked> Facebook</label>
+<label class="question"><input type="checkbox" class="platformTarget" value="TikTok" checked> TikTok</label>
+<div class="flag-item"><strong>Audio fingerprint database</strong><p>NOT CONNECTED — provider API credentials and a secure backend are not configured.</p></div>
+<div class="flag-item"><strong>Platform rights databases</strong><p>NOT CONNECTED — authorized access to platform rights-management systems is not configured.</p></div>
+<p class="warn">A visual comparison or music title lookup is not proof of copyright clearance. GitHub Pages cannot securely store private API keys or run a private backend.</p>
+</div>
+
 <div class="card">
 <h3>⚠️ Important Notice</h3>
 <p>This scanner checks selected visual indicators only. It does not connect to Facebook Rights Manager or any private copyright database. It cannot confirm whether a video is copyright-free or guaranteed safe.</p>
 </div>
 </main>
-<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.2</footer>
+<footer>MY MOVIE AI COPYRIGHT SCANNER · Build 0.3</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -344,7 +355,10 @@ if(repeated.length){reasons.push("Similar sampled frames detected. This is not a
 let level=points>=7?"HIGH":points>=3?"MEDIUM":"REVIEW REQUIRED";
 report={
 product:"MY MOVIE AI COPYRIGHT SCANNER",
-version:"0.2",
+version:"0.3",
+platforms_selected:Array.from(document.querySelectorAll(".platformTarget:checked")).map(x=>x.value),
+audio_fingerprint_status:"NOT_CONNECTED — provider API/backend not configured",
+platform_rights_database_status:"NOT_CONNECTED — authorized platform access not configured",
 file:file.name,
 size_bytes:file.size,
 duration_seconds:Number(duration.toFixed(2)),
