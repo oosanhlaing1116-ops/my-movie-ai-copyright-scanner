@@ -26,6 +26,8 @@ small{color:#9eabc0}
 #results{line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .flag-item{background:#26344b;border-radius:10px;padding:12px;margin:10px 0}
 .flag-item button{margin-top:8px;padding:9px 12px;font-size:13px}
+.flag-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.flag-thumbs img{width:min(46%,220px);aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#111}
 .good{color:#7de0a2}.warn{color:#ffcf75}.bad{color:#ff8585}
 footer{text-align:center;padding:25px;color:#8290a7;font-size:12px}
 </style>
@@ -123,19 +125,19 @@ box.textContent="";
 if(!report)return;
 const items=[];
 (report.similar_frame_pairs||[]).forEach(pair=>items.push({
-start:pair.time1,end:pair.time2,
-title:lang==="my"?"ဆင်တူသော Frame များ":"Similar sampled frames",
-detail:lang==="my"?"ပုံရိပ်ဆင်တူမှုကို တွေ့ရှိသည်။ မူပိုင်ခွင့်ကို တိုက်စစ်ထားခြင်း မဟုတ်ပါ။":"Visual similarity detected; this is not a copyright match."
+start:pair.time1,end:pair.time2,images:[pair.thumbnail1,pair.thumbnail2],
+title:lang==="my"?"ဆင်တူသော Frame နှစ်ခု":"Similar sampled frames",
+detail:lang==="my"?"ဒီ Frame နှစ်ခု၏ ပုံရိပ်ဆင်တူမှုကို တွေ့ရှိသည်။ Copyright Match မဟုတ်ပါ။":"These two sampled frames look visually similar. This is not a copyright match."
 }));
-(report.dark_frame_times||[]).forEach(time=>items.push({
-start:time,end:time,
+(report.flagged_frames||[]).forEach(frame=>items.push({
+start:frame.time,end:frame.time,images:[frame.thumbnail],
 title:lang==="my"?"အလင်းနည်းသော Frame":"Dark sampled frame",
-detail:lang==="my"?"ရုပ်ပုံအရည်အသွေးဆိုင်ရာ သတိပေးချက်သာ ဖြစ်သည်။":"Visual-quality flag only; not evidence of infringement."
+detail:lang==="my"?"ရုပ်ပုံအလင်းနည်းမှုသာ တွေ့ရှိသည်။ Copyright ချိုးဖောက်မှု သက်သေမဟုတ်ပါ။":"Low brightness only; not evidence of copyright infringement."
 }));
-$("segmentsTitle").textContent=lang==="my"?"တွေ့ရှိသည့်အချိန်များ / Video ထဲသို့သွားရန်":"Flagged timestamps / Jump to video";
+$("segmentsTitle").textContent=lang==="my"?"တွေ့ရှိသည့်အချိန်နှင့် Frame များ":"Flagged timestamps and frames";
 if(!items.length){
 const empty=document.createElement("small");
-empty.textContent=lang==="my"?"ထောက်ပြရန် Frame မတွေ့ရှိပါ။":"No visual timestamps were flagged.";
+empty.textContent=lang==="my"?"Visual Flag မတွေ့ပါ။ ဤစစ်ဆေးမှုသည် Copyright ကို တိုက်စစ်နိုင်ခြင်း မရှိပါ။":"No visual flags found. This scan does not perform copyright matching.";
 box.appendChild(empty);return;
 }
 items.sort((a,b)=>a.start-b.start);
@@ -144,18 +146,21 @@ const card=document.createElement("div");
 card.className="flag-item";
 const title=document.createElement("strong");
 title.textContent=item.title+" · "+item.start.toFixed(2)+(item.end!==item.start?"–"+item.end.toFixed(2):"")+"s";
-const detail=document.createElement("p");
-detail.textContent=item.detail;
+const thumbs=document.createElement("div");
+thumbs.className="flag-thumbs";
+item.images.filter(Boolean).forEach(src=>{
+const img=document.createElement("img");
+img.src=src;img.alt="Sampled video frame";thumbs.appendChild(img);
+});
+const detail=document.createElement("p");detail.textContent=item.detail;
 const jump=document.createElement("button");
 jump.type="button";
-jump.textContent=lang==="my"?"ဤနေရာသို့ သွားရန် ▶":"▶ Jump to this point";
+jump.textContent=lang==="my"?"ဤအချိန်သို့ သွားရန် ▶":"▶ Jump to timestamp";
 jump.addEventListener("click",()=>{
-const video=$("video");
-video.currentTime=item.start;
+const video=$("video");video.currentTime=item.start;
 video.scrollIntoView({behavior:"smooth",block:"center"});
 });
-card.append(title,detail,jump);
-box.appendChild(card);
+card.append(title,thumbs,detail,jump);box.appendChild(card);
 });
 }
 function renderReport(){
@@ -230,7 +235,7 @@ bins[Math.min(15,Math.floor(lum/16))]++;
 }
 const avg=total/(data.length/16);
 const norm=bins.map(x=>x/(160*90/4));
-return {avg,bins:norm};
+return {avg,bins:norm,thumbnail:c.toDataURL("image/jpeg",0.62)};
 }
 
 function similarity(a,b){
@@ -279,11 +284,11 @@ if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-time)<0.05)finish();
 });
 const frame=getFrame(v);
 frames.push({time:Number(time.toFixed(2)),...frame});
-if(frame.avg<35)dark.push(Number(time.toFixed(2)));
+if(frame.avg<35)dark.push({time:Number(time.toFixed(2)),thumbnail:frame.thumbnail});
 }
 for(let i=1;i<frames.length;i++){
 if(similarity(frames[i-1].bins,frames[i].bins)>0.96){
-repeated.push({time1:frames[i-1].time,time2:frames[i].time});
+repeated.push({time1:frames[i-1].time,time2:frames[i].time,thumbnail1:frames[i-1].thumbnail,thumbnail2:frames[i].thumbnail});
 }
 }
 }catch(e){
@@ -312,7 +317,8 @@ file:file.name,
 size_bytes:file.size,
 duration_seconds:Number(duration.toFixed(2)),
 sampled_frames:frames.length,
-dark_frame_times:dark,
+dark_frame_times:dark.map(x=>x.time),
+flagged_frames:dark.map(x=>({time:x.time,type:"dark",thumbnail:x.thumbnail})),
 similar_frame_pairs:repeated,
 questionnaire:{footage_permission:footage,music_permission:music,original_commentary:commentary,mostly_reused_scenes:reused},
 risk_level:level,
